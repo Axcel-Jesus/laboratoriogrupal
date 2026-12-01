@@ -703,6 +703,132 @@ button:hover {
     }
 }
 
+.focus-duration {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+    color: #68758b;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.focus-duration input {
+    width: 66px;
+    height: 34px;
+    padding: 0 7px;
+    border: 1px solid #e1e7f2;
+    border-radius: 9px;
+    background: white;
+    color: #35435c;
+    font: 700 0.82rem 'DM Sans', sans-serif;
+    text-align: center;
+}
+
+.focus-duration input:disabled {
+    background: #f3f5f9;
+    color: #8994a7;
+}
+
+.break-hint {
+    z-index: 1;
+    margin-top: 4px;
+    color: #9aa4b6;
+    font-size: 0.7rem;
+    text-align: center;
+}
+
+.task-details {
+    margin-top: 11px;
+}
+
+.task-details summary {
+    width: fit-content;
+    color: #718099;
+    cursor: pointer;
+    font-size: 0.74rem;
+    font-weight: 700;
+    list-style-position: inside;
+}
+
+.task-details summary:hover {
+    color: #315be8;
+}
+
+.task-extra-fields {
+    display: grid;
+    gap: 10px;
+    margin-top: 11px;
+    padding: 12px;
+    border: 1px solid #edf0f5;
+    border-radius: 11px;
+    background: #fbfcfe;
+}
+
+.task-extra-fields label {
+    margin: 0;
+    color: #68758b;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.task-extra-fields input {
+    min-height: 38px;
+    margin-top: 5px;
+    padding: 0 10px;
+    font-size: 0.77rem;
+}
+
+.task-metadata {
+    display: flex;
+    flex: 0 0 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-left: 34px;
+    padding: 0 4px 2px 0;
+}
+
+.task-tag {
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: #eff3ff;
+    color: #536cb9;
+    font-size: 0.66rem;
+    font-weight: 700;
+}
+
+.task-tag-goal {
+    background: #f3f5f9;
+    color: #68758b;
+}
+
+.task-tag-deadline {
+    background: #fff4ed;
+    color: #bd6944;
+}
+
+.stat-hours .stat-icon {
+    background: #f1edff;
+    color: #8164d8;
+}
+
+.stat-streak .stat-icon {
+    background: #fff1eb;
+    color: #dd7448;
+}
+
+@media (min-width: 851px) {
+    .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .task-metadata {
+        margin-left: 34px;
+    }
+}
+
 /* Profile page */
 .profile-page {
     --profile-ink: #17243b;

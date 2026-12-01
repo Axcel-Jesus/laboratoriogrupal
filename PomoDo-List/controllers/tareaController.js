@@ -17,15 +17,21 @@ exports.getTareas = async (req, res) => {
 // 2. Crear una nueva tarea
 exports.createTarea = async (req, res) => {
     try {
-        const { titulo, descripcion } = req.body;
-        if (typeof titulo !== 'string' || !titulo.trim()) return res.status(400).json({ message: 'El título es obligatorio' });
-        if (titulo.trim().length > 120) return res.status(400).json({ message: 'El título no puede superar 120 caracteres' });
-        if (descripcion !== undefined && typeof descripcion !== 'string') return res.status(400).json({ message: 'La descripción debe ser texto' });
-        if (descripcion !== undefined && descripcion.length > 1000) return res.status(400).json({ message: 'La descripción no puede superar 1000 caracteres' });
+        const { titulo, descripcion, curso, meta, fecha_limite } = req.body;
+        const validationError = validarCamposTarea({ titulo, descripcion, curso, meta, fecha_limite });
+        if (validationError) return res.status(400).json({ message: validationError });
 
         const result = await db.query(
-            'INSERT INTO tareas (usuario_id, titulo, descripcion) VALUES ($1, $2, $3) RETURNING *',
-            [req.session.userId, titulo.trim(), descripcion ? descripcion.trim() : '']
+            `INSERT INTO tareas (usuario_id, titulo, descripcion, curso, meta, fecha_limite)
+             VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+            [
+                req.session.userId,
+                titulo.trim(),
+                descripcion ? descripcion.trim() : '',
+                curso ? curso.trim() : '',
+                meta ? meta.trim() : '',
+                fecha_limite || null
+            ]
         );
         res.status(201).json(result.rows[0]);
     } catch (error) {
@@ -40,25 +46,35 @@ exports.updateTarea = async (req, res) => {
         const { id } = req.params;
         if (!/^\d+$/.test(id)) return res.status(400).json({ message: 'ID de tarea inválido' });
 
-        const { titulo, descripcion, completada } = req.body;
-        if (titulo !== undefined) {
-            if (typeof titulo !== 'string' || !titulo.trim()) return res.status(400).json({ message: 'El título es obligatorio' });
-            if (titulo.trim().length > 120) return res.status(400).json({ message: 'El título no puede superar 120 caracteres' });
-        }
-        if (descripcion !== undefined && typeof descripcion !== 'string') return res.status(400).json({ message: 'La descripción debe ser texto' });
-        if (descripcion !== undefined && descripcion.length > 1000) return res.status(400).json({ message: 'La descripción no puede superar 1000 caracteres' });
+        const { titulo, descripcion, completada, curso, meta, fecha_limite } = req.body;
+        const validationError = validarCamposTarea({ titulo, descripcion, curso, meta, fecha_limite }, true);
+        if (validationError) return res.status(400).json({ message: validationError });
         if (completada !== undefined && typeof completada !== 'boolean') return res.status(400).json({ message: 'completada debe ser true o false' });
 
-        const actual = await db.query('SELECT titulo, descripcion, completada FROM tareas WHERE id = $1 AND usuario_id = $2', [id, req.session.userId]);
+        const actual = await db.query(
+            'SELECT titulo, descripcion, completada, curso, meta, fecha_limite FROM tareas WHERE id = $1 AND usuario_id = $2',
+            [id, req.session.userId]
+        );
         if (actual.rows.length === 0) return res.status(404).json({ message: 'Tarea no encontrada' });
 
         const nuevoTitulo = titulo !== undefined ? titulo.trim() : actual.rows[0].titulo;
-        const nuevaDescripcion = descripcion !== undefined ? descripcion.trim() : actual.rows[0].descripcion;
+        const nuevaDescripcion = descripcion !== undefined ? (descripcion || '').trim() : actual.rows[0].descripcion;
         const nuevoEstado = completada !== undefined ? completada : actual.rows[0].completada;
+        const nuevoCurso = curso !== undefined ? (curso || '').trim() : actual.rows[0].curso;
+        const nuevaMeta = meta !== undefined ? (meta || '').trim() : actual.rows[0].meta;
+        const nuevaFechaLimite = fecha_limite !== undefined ? fecha_limite || null : actual.rows[0].fecha_limite;
 
         const result = await db.query(
-            'UPDATE tareas SET titulo = $1, descripcion = $2, completada = $3 WHERE id = $4 AND usuario_id = $5 RETURNING *',
-            [nuevoTitulo, nuevaDescripcion, nuevoEstado, id, req.session.userId]
+            `UPDATE tareas
+             SET titulo = $1, descripcion = $2, completada = $3, curso = $4, meta = $5,
+                 fecha_limite = $6,
+                 completado_en = CASE
+                     WHEN $3 = TRUE AND completada = FALSE THEN CURRENT_TIMESTAMP
+                     WHEN $3 = FALSE THEN NULL
+                     ELSE completado_en
+                 END
+             WHERE id = $7 AND usuario_id = $8 RETURNING *`,
+            [nuevoTitulo, nuevaDescripcion, nuevoEstado, nuevoCurso, nuevaMeta, nuevaFechaLimite, id, req.session.userId]
         );
         res.status(200).json(result.rows[0]);
     } catch (error) {
@@ -94,24 +110,46 @@ exports.getEstadisticas = async (req, res) => {
         const completadasRes = await db.query('SELECT COUNT(*) FROM tareas WHERE usuario_id = $1 AND completada = true', [req.session.userId]);
         
         // Tareas agrupadas por día (últimos 7 días)
-        const porDiaRes = await db.query(`
-            SELECT TO_CHAR(creado_en, 'DD/MM') as dia, COUNT(*) as cantidad 
-            FROM tareas 
-            WHERE usuario_id = $1 
-            GROUP BY dia 
-            ORDER BY MIN(creado_en) ASC 
-            LIMIT 7
-        `, [req.session.userId]);
-
         const pomodorosRes = await db.query(
-            'SELECT COUNT(*) FROM sesiones_pomodoro WHERE usuario_id = $1 AND tipo = $2',
-            [req.session.userId, 'trabajo']
+            `SELECT COUNT(*) AS cantidad, COALESCE(SUM(duracion_minutos), 0) AS minutos
+             FROM sesiones_pomodoro
+             WHERE usuario_id = $1 AND tipo = 'trabajo'`,
+            [req.session.userId]
         );
+        const porDiaRes = await db.query(`
+            SELECT TO_CHAR(completado_en::date, 'DD/MM') AS dia,
+                   SUM(duracion_minutos)::INTEGER AS minutos
+            FROM sesiones_pomodoro
+            WHERE usuario_id = $1 AND tipo = 'trabajo'
+              AND completado_en >= CURRENT_DATE - INTERVAL '6 days'
+            GROUP BY completado_en::date
+            ORDER BY completado_en::date ASC
+        `, [req.session.userId]);
+        const fechasRes = await db.query(
+            `SELECT DISTINCT TO_CHAR(completado_en::date, 'YYYY-MM-DD') AS dia
+             FROM sesiones_pomodoro
+             WHERE usuario_id = $1 AND tipo = 'trabajo'
+             ORDER BY dia DESC`,
+            [req.session.userId]
+        );
+        const diasTrabajo = new Set(fechasRes.rows.map((row) => row.dia));
+        const hoy = new Date();
+        hoy.setUTCHours(0, 0, 0, 0);
+        const hoyKey = hoy.toISOString().slice(0, 10);
+        const ayer = new Date(hoy);
+        ayer.setUTCDate(ayer.getUTCDate() - 1);
+        const primerDia = diasTrabajo.has(hoyKey) ? hoy : ayer;
+        let racha = 0;
+        for (let fecha = new Date(primerDia); diasTrabajo.has(fecha.toISOString().slice(0, 10)); fecha.setUTCDate(fecha.getUTCDate() - 1)) {
+            racha++;
+        }
 
         res.status(200).json({
             total: parseInt(totalRes.rows[0].count),
             completadas: parseInt(completadasRes.rows[0].count),
-            pomodoros: parseInt(pomodorosRes.rows[0].count),
+            pomodoros: parseInt(pomodorosRes.rows[0].cantidad),
+            horasTotales: (Number(pomodorosRes.rows[0].minutos) / 60).toFixed(1),
+            racha,
             porDia: porDiaRes.rows
         });
     } catch (error) {
@@ -119,3 +157,28 @@ exports.getEstadisticas = async (req, res) => {
         res.status(500).json({ error: 'Error al obtener estadísticas' });
     }
 };
+
+function validarCamposTarea(campos, parcial = false) {
+    const reglas = [
+        ['titulo', 'El título', 120, true],
+        ['descripcion', 'La descripción', 1000, false],
+        ['curso', 'El curso o proyecto', 120, false],
+        ['meta', 'La meta', 255, false]
+    ];
+
+    for (const [campo, etiqueta, maximo, requerido] of reglas) {
+        const valor = campos[campo];
+        if (valor === undefined && parcial) continue;
+        if (campo === 'titulo' && (typeof valor !== 'string' || !valor.trim())) return `${etiqueta} es obligatorio`;
+        if (valor !== undefined && valor !== null && typeof valor !== 'string') return `${etiqueta} debe ser texto`;
+        if (typeof valor === 'string' && valor.trim().length > maximo) return `${etiqueta} no puede superar ${maximo} caracteres`;
+        if (requerido && !parcial && typeof valor !== 'string') return `${etiqueta} es obligatorio`;
+    }
+
+    if (campos.fecha_limite !== undefined && campos.fecha_limite !== null && campos.fecha_limite !== '') {
+        if (typeof campos.fecha_limite !== 'string') return 'La fecha límite no es válida';
+        const fecha = new Date(campos.fecha_limite);
+        if (Number.isNaN(fecha.getTime())) return 'La fecha límite no es válida';
+    }
+    return null;
+}

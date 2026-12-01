@@ -46,6 +46,10 @@
                     <span class="timer-mode">TRABAJO</span>
                 </div>
                 <p class="timer-caption">Un bloque a la vez. Tú puedes.</p>
+                <label class="focus-duration" for="minutosConfig">
+                    <span>Minutos de enfoque</span>
+                    <input type="number" id="minutosConfig" value="25" min="1" max="120" inputmode="numeric">
+                </label>
                 <div class="timer-face" aria-label="Tiempo restante">
                     <span id="timer" role="timer" aria-live="off">25:00</span>
                     <small>MINUTOS</small>
@@ -58,6 +62,7 @@
                     <button id="btnReset" class="timer-reset" type="button" aria-label="Reiniciar temporizador" title="Reiniciar temporizador">↻</button>
                 </div>
                 <p id="timerStatus" class="timer-status" role="status" aria-live="polite">Listo cuando tú lo estés</p>
+                <p id="breakHint" class="break-hint">Después de enfocarte, descansa 5 minutos.</p>
                 <div class="timer-decoration" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
             </article>
 
@@ -86,6 +91,20 @@
                     <input type="text" id="titulo" placeholder="¿Qué necesitas hacer?" maxlength="120" required>
                     <button type="submit"><span aria-hidden="true">＋</span> Agregar tarea</button>
                 </form>
+                <details class="task-details">
+                    <summary>Agregar detalles opcionales</summary>
+                    <div class="task-extra-fields">
+                        <label for="curso">Curso o proyecto
+                            <input type="text" id="curso" maxlength="120" placeholder="Ej. Desarrollo web">
+                        </label>
+                        <label for="meta">Meta de esta tarea
+                            <input type="text" id="meta" maxlength="255" placeholder="¿Qué quieres lograr?">
+                        </label>
+                        <label for="fecha_limite">Fecha límite
+                            <input type="datetime-local" id="fecha_limite">
+                        </label>
+                    </div>
+                </details>
 
                 <div class="task-list-heading">
                     <span>Tu lista</span>
@@ -126,13 +145,23 @@
                     <span class="stat-number" id="statPomodoros">0</span>
                     <span class="stat-label">Pomodoros hechos</span>
                 </article>
+                <article class="stat-tile stat-hours">
+                    <span class="stat-icon" aria-hidden="true">⌁</span>
+                    <span class="stat-number" id="statHoras">0.0</span>
+                    <span class="stat-label">Horas enfocado</span>
+                </article>
+                <article class="stat-tile stat-streak">
+                    <span class="stat-icon" aria-hidden="true">↗</span>
+                    <span class="stat-number" id="statRacha">0</span>
+                    <span class="stat-label">Días de racha</span>
+                </article>
             </div>
             <div class="chart-container">
                 <div class="chart-caption">
-                    <h3>Actividad de tareas</h3>
-                    <span>Tareas creadas por día</span>
+                    <h3>Actividad de enfoque</h3>
+                    <span>Horas de enfoque por día</span>
                 </div>
-                <canvas id="graficoTareas" aria-label="Gráfico de tareas creadas por día" role="img"></canvas>
+                <canvas id="graficoTareas" aria-label="Gráfico de horas de enfoque por día" role="img"></canvas>
             </div>
         </section>
     </main>

@@ -1,6 +1,8 @@
 let tiempo = 25 * 60;
 let timerInterval = null;
 let corriendo = false;
+let enDescanso = false;
+let minutosSeleccionados = 25;
 let miGrafico = null;
 const tituloOriginal = document.title;
 
@@ -11,6 +13,9 @@ const timerButtonIcon = document.getElementById('timerButtonIcon');
 const listaTareas = document.getElementById('listaTareas');
 const inputTarea = document.getElementById('titulo');
 const graficoCanvas = document.getElementById('graficoTareas');
+const inputMinutos = document.getElementById('minutosConfig');
+const timerMode = document.querySelector('.timer-mode');
+const breakHint = document.getElementById('breakHint');
 
 document.getElementById('todayDate').textContent = new Intl.DateTimeFormat('es-PE', {
     weekday: 'short',
@@ -34,13 +39,19 @@ function sonarAlarma() {
     }, 800);
 }
 
-async function registrarPomodoro() {
+function notificar(titulo, cuerpo) {
+    if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(titulo, { body: cuerpo });
+    }
+}
+
+async function registrarPomodoro(duracion) {
     try {
         const response = await fetch('/api/pomodoros', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ duracion_minutos: 25, tipo: 'trabajo', tarea_id: null })
+            body: JSON.stringify({ duracion_minutos: duracion, tipo: 'trabajo', tarea_id: null })
         });
         if (!response.ok) throw new Error('No se pudo guardar la sesión Pomodoro');
         await cargarEstadisticas();
@@ -54,44 +65,93 @@ function actualizarReloj() {
     const minutos = String(Math.floor(tiempo / 60)).padStart(2, '0');
     const segundos = String(tiempo % 60).padStart(2, '0');
     timerElement.textContent = `${minutos}:${segundos}`;
-    document.title = corriendo ? `⏱ ${minutos}:${segundos} | PomoDo-List` : tituloOriginal;
+    document.title = corriendo
+        ? `${enDescanso ? '☕' : '⏱'} ${minutos}:${segundos} | PomoDo-List`
+        : tituloOriginal;
 }
 
-function finalizarPomodoro() {
+function finalizarTemporizador() {
     clearInterval(timerInterval);
     timerInterval = null;
     corriendo = false;
-    timerButtonText.textContent = 'Comenzar enfoque';
+    inputMinutos.disabled = false;
     timerButtonIcon.textContent = '▶';
-    timerStatus.textContent = '¡Bloque completado! Tómate un descanso.';
-    registrarPomodoro();
+    if (enDescanso) {
+        enDescanso = false;
+        tiempo = minutosSeleccionados * 60;
+        timerMode.textContent = 'TRABAJO';
+        timerStatus.textContent = 'Descanso terminado. Cuando quieras, empieza otro bloque.';
+        breakHint.textContent = 'Tu siguiente bloque está listo.';
+        timerButtonText.textContent = 'Comenzar enfoque';
+        notificar('Descanso terminado', 'Es momento de volver a enfocarte.');
+    } else {
+        registrarPomodoro(minutosSeleccionados);
+        enDescanso = true;
+        tiempo = 5 * 60;
+        timerMode.textContent = 'DESCANSO';
+        timerStatus.textContent = '¡Bloque completado! Te ganaste un descanso.';
+        breakHint.textContent = 'Descanso de 5 minutos. Respira y estírate.';
+        timerButtonText.textContent = 'Iniciar descanso';
+        notificar('¡Pomodoro completado! 🍅', 'Es hora de descansar 5 minutos.');
+    }
     sonarAlarma();
-    window.alert('¡Tiempo cumplido! Has completado tu bloque de enfoque.');
-    tiempo = 25 * 60;
     actualizarReloj();
 }
+
+function cambiarDuracion() {
+    const valor = Number.parseInt(inputMinutos.value, 10);
+    if (!Number.isInteger(valor) || valor < 1 || valor > 120) {
+        inputMinutos.value = String(minutosSeleccionados);
+        return;
+    }
+    minutosSeleccionados = valor;
+    if (!enDescanso) tiempo = minutosSeleccionados * 60;
+    timerStatus.textContent = 'Duración actualizada';
+    actualizarReloj();
+}
+
+inputMinutos.addEventListener('change', () => {
+    if (corriendo) {
+        inputMinutos.value = String(minutosSeleccionados);
+        timerStatus.textContent = 'Pausa el temporizador para cambiar la duración.';
+        return;
+    }
+    cambiarDuracion();
+});
 
 document.getElementById('btnStart').addEventListener('click', () => {
     if (corriendo) {
         clearInterval(timerInterval);
         timerInterval = null;
         corriendo = false;
-        timerButtonText.textContent = 'Continuar enfoque';
+        inputMinutos.disabled = false;
+        const duracionTranscurrida = Math.floor(((minutosSeleccionados * 60) - tiempo) / 60);
+        if (!enDescanso && duracionTranscurrida > 0) registrarPomodoro(duracionTranscurrida);
+        if (enDescanso) {
+            tiempo = 5 * 60;
+        } else {
+            tiempo = minutosSeleccionados * 60;
+        }
+        timerButtonText.textContent = enDescanso ? 'Continuar descanso' : 'Continuar enfoque';
         timerButtonIcon.textContent = '▶';
         timerStatus.textContent = 'Temporizador en pausa';
         actualizarReloj();
         return;
     }
 
+    if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
     corriendo = true;
-    timerButtonText.textContent = 'Pausar enfoque';
+    inputMinutos.disabled = true;
+    timerButtonText.textContent = 'Pausar';
     timerButtonIcon.textContent = 'Ⅱ';
-    timerStatus.textContent = 'Estás en modo enfoque. ¡Tú puedes!';
+    timerStatus.textContent = enDescanso ? 'Disfruta tu pausa.' : 'Estás en modo enfoque. ¡Tú puedes!';
     actualizarReloj();
     timerInterval = setInterval(() => {
         tiempo--;
         actualizarReloj();
-        if (tiempo <= 0) finalizarPomodoro();
+        if (tiempo <= 0) finalizarTemporizador();
     }, 1000);
 });
 
@@ -99,10 +159,14 @@ document.getElementById('btnReset').addEventListener('click', () => {
     clearInterval(timerInterval);
     timerInterval = null;
     corriendo = false;
-    tiempo = 25 * 60;
+    enDescanso = false;
+    inputMinutos.disabled = false;
+    timerMode.textContent = 'TRABAJO';
+    tiempo = minutosSeleccionados * 60;
     actualizarReloj();
     timerButtonText.textContent = 'Comenzar enfoque';
     timerButtonIcon.textContent = '▶';
+    breakHint.textContent = 'Después de enfocarte, descansa 5 minutos.';
     timerStatus.textContent = 'Temporizador reiniciado';
 });
 
@@ -156,6 +220,32 @@ async function cargarTareas() {
             title.className = 'task-title';
             title.textContent = tarea.titulo;
 
+            const metadata = document.createElement('div');
+            metadata.className = 'task-metadata';
+            if (tarea.curso) {
+                const courseTag = document.createElement('span');
+                courseTag.className = 'task-tag';
+                courseTag.textContent = `Curso: ${tarea.curso}`;
+                metadata.appendChild(courseTag);
+            }
+            if (tarea.meta) {
+                const goalTag = document.createElement('span');
+                goalTag.className = 'task-tag task-tag-goal';
+                goalTag.textContent = `Meta: ${tarea.meta}`;
+                metadata.appendChild(goalTag);
+            }
+            if (tarea.fecha_limite) {
+                const deadlineTag = document.createElement('span');
+                deadlineTag.className = 'task-tag task-tag-deadline';
+                deadlineTag.textContent = `Vence: ${new Date(tarea.fecha_limite).toLocaleString('es-PE', {
+                    day: '2-digit',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })}`;
+                metadata.appendChild(deadlineTag);
+            }
+
             const actions = document.createElement('div');
             actions.className = 'task-actions';
 
@@ -177,6 +267,7 @@ async function cargarTareas() {
 
             actions.append(toggleButton, deleteButton);
             item.append(checkButton, title, actions);
+            if (metadata.childElementCount > 0) item.appendChild(metadata);
             listaTareas.appendChild(item);
         });
     } catch (error) {
@@ -193,19 +284,24 @@ document.getElementById('formTarea').addEventListener('submit', async (event) =>
     event.preventDefault();
     const titulo = inputTarea.value.trim();
     if (!titulo) return;
+    const form = event.currentTarget;
+    const curso = document.getElementById('curso').value.trim();
+    const meta = document.getElementById('meta').value.trim();
+    const fecha_limite = document.getElementById('fecha_limite').value;
 
     try {
         const response = await fetch('/api/tareas', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ titulo })
+            body: JSON.stringify({ titulo, curso, meta, fecha_limite })
         });
         if (!response.ok) {
             const data = await response.json();
             throw new Error(data.message || data.error || 'No se pudo agregar la tarea.');
         }
         inputTarea.value = '';
+        form.reset();
         await Promise.all([cargarTareas(), cargarEstadisticas()]);
         inputTarea.focus();
     } catch (error) {
@@ -279,6 +375,8 @@ async function cargarEstadisticas() {
         document.getElementById('statCompletadas').textContent = data.completadas;
         document.getElementById('statPendientes').textContent = data.total - data.completadas;
         document.getElementById('statPomodoros').textContent = data.pomodoros || 0;
+        document.getElementById('statHoras').textContent = data.horasTotales || '0.0';
+        document.getElementById('statRacha').textContent = data.racha || 0;
         if (!graficoCanvas || typeof Chart === 'undefined') return;
 
         if (miGrafico) miGrafico.destroy();
@@ -287,10 +385,10 @@ async function cargarEstadisticas() {
             data: {
                 labels: data.porDia.map((item) => item.dia),
                 datasets: [{
-                    label: 'Tareas creadas',
-                    data: data.porDia.map((item) => Number(item.cantidad)),
-                    backgroundColor: 'rgba(49, 91, 232, 0.72)',
-                    hoverBackgroundColor: 'rgba(36, 73, 199, 0.88)',
+                    label: 'Horas de enfoque',
+                    data: data.porDia.map((item) => Number((Number(item.minutos) / 60).toFixed(2))),
+                    backgroundColor: 'rgba(129, 100, 216, 0.72)',
+                    hoverBackgroundColor: 'rgba(107, 78, 196, 0.88)',
                     borderWidth: 0,
                     borderRadius: 7,
                     maxBarThickness: 40
@@ -307,7 +405,8 @@ async function cargarEstadisticas() {
                     x: { grid: { display: false }, border: { display: false } },
                     y: {
                         beginAtZero: true,
-                        ticks: { stepSize: 1, precision: 0 },
+                        title: { display: true, text: 'Horas' },
+                        ticks: { precision: 1 },
                         grid: { color: '#edf0f6' },
                         border: { display: false }
                     }
