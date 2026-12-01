@@ -1,15 +1,25 @@
 console.log("tareas.js cargado correctamente");
 
 // ==========================================
-// 1. LÓGICA DEL POMODORO Y GUARDADO EN BD
+// 1. LÓGICA DEL POMODORO CON NOTIFICACIONES
 // ==========================================
 let tiempo = 25 * 60;
 let timerInterval = null;
 let corriendo = false;
+let enDescanso = false;
 let minutosSeleccionados = 25;
 const tituloOriginal = document.title;
 
-// Escuchar cambios en el input de minutos
+if ("Notification" in window) {
+    Notification.requestPermission();
+}
+
+function notificar(titulo, cuerpo) {
+    if (Notification.permission === "granted") {
+        new Notification(titulo, { body: cuerpo });
+    }
+}
+
 const inputMinutos = document.getElementById('minutosConfig');
 if (inputMinutos) {
     inputMinutos.addEventListener('change', (e) => {
@@ -31,34 +41,16 @@ function actualizarDisplay() {
     if (timerElement) timerElement.textContent = `${min}:${seg}`;
 }
 
-function sonarAlarma() {
-    try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => osc.stop(), 800);
-    } catch (e) {
-        console.log("Audio no soportado");
-    }
-}
-
 async function guardarPomodoroEnBD(duracion) {
     try {
-        const response = await fetch('/api/pomodoros', {
+        await fetch('/api/pomodoros', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ duracion: duracion })
         });
-        if (response.ok) {
-            console.log("Pomodoro guardado en la base de datos");
-        }
-    } catch (error) {
-        console.error("Error guardando pomodoro", error);
-    }
+        cargarEstadisticas();
+    } catch (error) { console.error(error); }
 }
 
 const btnStart = document.getElementById('btnStart');
@@ -68,39 +60,38 @@ if (btnStart) {
             clearInterval(timerInterval);
             document.title = tituloOriginal;
             
-            // Si se pausa antes de tiempo, calculamos cuánto tiempo pasó
-            const tiempoRestante = tiempo;
-            const tiempoTranscurrido = (minutosSeleccionados * 60) - tiempoRestante;
-            const minutosTranscurridos = Math.round(tiempoTranscurrido / 60);
-            
-            if (minutosTranscurridos > 0) {
+            const minutosTranscurridos = Math.round(((minutosSeleccionados * 60) - tiempo) / 60);
+            if (minutosTranscurridos > 0 && !enDescanso) {
                 await guardarPomodoroEnBD(minutosTranscurridos);
-                alert(`Has trabajado ${minutosTranscurridos} minutos. ¡Progreso guardado!`);
             }
             
-            // Reiniciar el tiempo
-            tiempo = minutosSeleccionados * 60;
+            tiempo = enDescanso ? 5 * 60 : minutosSeleccionados * 60;
             actualizarDisplay();
-
         } else {
             timerInterval = setInterval(async () => {
                 if (tiempo <= 0) { 
                     clearInterval(timerInterval); 
                     corriendo = false;
-                    sonarAlarma();
-                    alert(`¡Tiempo completado! Has terminado un Pomodoro de ${minutosSeleccionados} minutos.`);
-                    document.title = tituloOriginal;
                     
-                    // Guardar en la base de datos
-                    await guardarPomodoroEnBD(minutosSeleccionados);
-                    
-                    tiempo = minutosSeleccionados * 60;
-                    actualizarDisplay();
+                    if (!enDescanso) {
+                        await guardarPomodoroEnBD(minutosSeleccionados);
+                        notificar("¡Pomodoro Completado! 🍅", "Es hora de un descanso de 5 minutos.");
+                        alert("¡Buen trabajo! Comienza tu descanso de 5 minutos.");
+                        enDescanso = true;
+                        tiempo = 5 * 60;
+                        actualizarDisplay();
+                    } else {
+                        notificar("Descanso Terminado ⏰", "Es hora de volver a enfocarse.");
+                        alert("¡Descanso terminado! A darle con todo de nuevo.");
+                        enDescanso = false;
+                        tiempo = minutosSeleccionados * 60;
+                        actualizarDisplay();
+                    }
                     return; 
                 }
                 tiempo--;
                 actualizarDisplay();
-                document.title = `⏱️ ${document.getElementById('timer').textContent} - Enfoque`;
+                document.title = enDescanso ? `☕ ${document.getElementById('timer').textContent} - Descanso` : `⏱️ ${document.getElementById('timer').textContent} - Enfoque`;
             }, 1000);
         }
         corriendo = !corriendo;
@@ -108,33 +99,27 @@ if (btnStart) {
 }
 
 // ==========================================
-// 2. LÓGICA DEL TO-DO LIST Y BARRA PROGRESO
+// 2. LÓGICA DEL TO-DO LIST
 // ==========================================
 const formTarea = document.getElementById('formTarea');
 const listaTareas = document.getElementById('listaTareas');
 
 async function cargarTareas() {
     if (!listaTareas) return;
-    
     try {
         const response = await fetch('/api/tareas', { credentials: 'same-origin' });
-        
         if (response.status === 401) return window.location.href = 'login.html';
-        if (!response.ok) throw new Error('Error en el servidor');
-
         const tareas = await response.json();
         listaTareas.innerHTML = '';
 
-        // CÁLCULO DE LA BARRA DE PROGRESO
         const total = tareas.length;
         const completadas = tareas.filter(t => t.completada).length;
         const porcentaje = total === 0 ? 0 : Math.round((completadas / total) * 100);
         
         const barra = document.getElementById('barraProgreso');
-        const texto = document.getElementById('textoProgreso');
-        if(barra && texto) {
+        if(barra) {
             barra.style.width = `${porcentaje}%`;
-            texto.textContent = `${porcentaje}% (${completadas}/${total})`;
+            document.getElementById('textoProgreso').textContent = `${porcentaje}% (${completadas}/${total})`;
         }
 
         if (tareas.length === 0) {
@@ -146,19 +131,23 @@ async function cargarTareas() {
             const div = document.createElement('div');
             div.className = 'tarea-item';
             div.innerHTML = `
-                <span class="${tarea.completada ? 'completada' : ''}">${tarea.titulo}</span>
-                <div>
-                    <button class="btn-accion btn-completar" onclick="completarTarea(${tarea.id}, '${tarea.titulo.replace(/'/g, "\\'")}', ${tarea.completada})">
-                        ${tarea.completada ? 'Deshacer' : 'Completar'}
-                    </button>
-                    <button class="btn-accion btn-eliminar" onclick="eliminarTarea(${tarea.id})">X</button>
+                <div style="display:flex; justify-content:space-between; width:100%; margin-bottom: 5px;">
+                    <span class="${tarea.completada ? 'completada' : ''}" style="font-weight:bold; font-size:1.1rem;">${tarea.titulo}</span>
+                    <div>
+                        <button class="btn-accion btn-completar" onclick="completarTarea(${tarea.id}, '${tarea.titulo.replace(/'/g, "\\'")}', ${tarea.completada})">
+                            ${tarea.completada ? 'Deshacer' : 'Completar'}
+                        </button>
+                        <button class="btn-accion btn-eliminar" onclick="eliminarTarea(${tarea.id})">X</button>
+                    </div>
                 </div>
+                ${tarea.curso ? `<span style="font-size:0.8rem; color:#2563eb; background:#eff6ff; padding:2px 8px; border-radius:10px;">📚 ${tarea.curso}</span>` : ''}
+                ${tarea.meta ? `<span style="font-size:0.85rem; color:#64748b; margin-top:5px;">🎯 ${tarea.meta}</span>` : ''}
+                ${tarea.fecha_limite ? `<span style="font-size:0.8rem; color:#ef4444; margin-top:5px;">📅 Vence: ${new Date(tarea.fecha_limite).toLocaleString()}</span>` : ''}
             `;
             listaTareas.appendChild(div);
         });
     } catch (error) {
-        console.error("Error:", error);
-        listaTareas.innerHTML = `<p style="color:red;">Error al cargar: ${error.message}</p>`;
+        listaTareas.innerHTML = `<p style="color:red;">Error al cargar.</p>`;
     }
 }
 
@@ -166,19 +155,24 @@ if (formTarea) {
     formTarea.addEventListener('submit', async (e) => {
         e.preventDefault();
         const titulo = document.getElementById('titulo').value;
+        const curso = document.getElementById('curso').value;
+        const meta = document.getElementById('meta').value;
+        const fecha_limite = document.getElementById('fecha_limite').value;
+
         try {
-            const response = await fetch('/api/tareas', {
+            await fetch('/api/tareas', {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ titulo: titulo })
+                body: JSON.stringify({ titulo, curso, meta, fecha_limite })
             });
-            if (response.ok) {
-                document.getElementById('titulo').value = '';
-                cargarTareas();
-                cargarEstadisticas();
-            }
-        } catch (error) { alert("Error al guardar la tarea"); }
+            document.getElementById('titulo').value = '';
+            document.getElementById('curso').value = '';
+            document.getElementById('meta').value = '';
+            document.getElementById('fecha_limite').value = '';
+            cargarTareas();
+            cargarEstadisticas();
+        } catch (error) { alert("Error al guardar"); }
     });
 }
 
@@ -201,29 +195,31 @@ async function eliminarTarea(id) {
 }
 
 // ==========================================
-// 3. LÓGICA DEL DASHBOARD (CHART.JS)
+// 3. LÓGICA DEL DASHBOARD (CHART.JS Y HORAS)
 // ==========================================
 let miGrafico = null; 
 
 async function cargarEstadisticas() {
     const canvas = document.getElementById('graficoTareas');
-    if (!canvas) return; // Si no estamos en la página que tiene el gráfico, no hacer nada
+    if (!canvas) return; 
 
     try {
         const response = await fetch('/api/tareas/estadisticas', { credentials: 'same-origin' });
         if (!response.ok) return;
-        
         const data = await response.json();
 
-        document.getElementById('statTotal').textContent = data.total;
-        document.getElementById('statCompletadas').textContent = data.completadas;
-        document.getElementById('statPendientes').textContent = data.total - data.completadas;
+        if(document.getElementById('statHoras')) {
+            document.getElementById('statHoras').textContent = data.horasTotales;
+            document.getElementById('statRacha').textContent = data.racha + ' 🔥';
+            document.getElementById('statTotal').textContent = data.total;
+            document.getElementById('statCompletadas').textContent = data.completadas;
+            document.getElementById('statPendientes').textContent = data.total - data.completadas;
+        }
 
         const etiquetas = data.porDia.map(item => item.dia);
-        const valores = data.porDia.map(item => item.cantidad);
+        const valoresHoras = data.porDia.map(item => (item.minutos / 60).toFixed(1));
 
         const ctx = canvas.getContext('2d');
-        
         if (miGrafico) {
             miGrafico.destroy();
         }
@@ -233,18 +229,18 @@ async function cargarEstadisticas() {
             data: {
                 labels: etiquetas,
                 datasets: [{
-                    label: 'Tareas completadas por día',
-                    data: valores,
-                    backgroundColor: 'rgba(37, 99, 235, 0.6)',
-                    borderColor: 'rgba(37, 99, 235, 1)',
+                    label: 'Horas de concentración (1 pomodoro = 25 min)',
+                    data: valoresHoras,
+                    backgroundColor: 'rgba(139, 92, 246, 0.6)',
+                    borderColor: 'rgba(139, 92, 246, 1)',
                     borderWidth: 1,
                     borderRadius: 5
                 }]
             },
             options: {
                 responsive: true,
-                plugins: { legend: { display: false } },
-                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                plugins: { legend: { display: true } },
+                scales: { y: { beginAtZero: true } }
             }
         });
     } catch (error) {
@@ -263,6 +259,5 @@ if (btnLogout) {
     });
 }
 
-// Iniciar todo al cargar la página
 cargarTareas();
 cargarEstadisticas();
