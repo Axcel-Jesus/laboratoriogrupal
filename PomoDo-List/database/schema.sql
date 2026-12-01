@@ -14,6 +14,11 @@ CREATE TABLE IF NOT EXISTS tareas (
     creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+ALTER TABLE tareas ADD COLUMN IF NOT EXISTS curso VARCHAR(120) NOT NULL DEFAULT '';
+ALTER TABLE tareas ADD COLUMN IF NOT EXISTS meta VARCHAR(255) NOT NULL DEFAULT '';
+ALTER TABLE tareas ADD COLUMN IF NOT EXISTS fecha_limite TIMESTAMP;
+ALTER TABLE tareas ADD COLUMN IF NOT EXISTS completado_en TIMESTAMP;
+
 CREATE TABLE IF NOT EXISTS sesiones_pomodoro (
     id SERIAL PRIMARY KEY,
     usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
@@ -23,6 +28,9 @@ CREATE TABLE IF NOT EXISTS sesiones_pomodoro (
     completado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_tareas_usuario_id ON tareas(usuario_id);
-CREATE INDEX idx_sesiones_usuario_id ON sesiones_pomodoro(usuario_id);
-CREATE INDEX idx_sesiones_tarea_id ON sesiones_pomodoro(tarea_id);
+ALTER TABLE sesiones_pomodoro ADD COLUMN IF NOT EXISTS duracion_minutos INTEGER NOT NULL DEFAULT 25;
+ALTER TABLE sesiones_pomodoro ADD COLUMN IF NOT EXISTS tipo VARCHAR(20) NOT NULL DEFAULT 'trabajo';
+
+CREATE INDEX IF NOT EXISTS idx_tareas_usuario_id ON tareas(usuario_id);
+CREATE INDEX IF NOT EXISTS idx_sesiones_usuario_id ON sesiones_pomodoro(usuario_id);
+CREATE INDEX IF NOT EXISTS idx_sesiones_tarea_id ON sesiones_pomodoro(tarea_id);

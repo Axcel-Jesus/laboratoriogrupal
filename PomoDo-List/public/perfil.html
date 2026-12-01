@@ -3,28 +3,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi Perfil</title>
+    <meta name="description" content="Consulta tu perfil y revisa tus sesiones de enfoque en PomoDo-List.">
+    <title>Mi perfil | PomoDo-List</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
-    <header>
-        <div class="header-content">
-            <h2>Sistema Académico</h2>
-            <button id="logoutButton" class="logout">Cerrar sesión</button>
-        </div>
+<body class="profile-page">
+    <header class="profile-header">
+        <a class="brand" href="/" aria-label="PomoDo-List, inicio">
+            <span class="brand-mark" aria-hidden="true">P</span>
+            <span>PomoDo<span class="brand-accent">-List</span></span>
+        </a>
+        <nav class="profile-nav" aria-label="Navegación de usuario">
+            <a href="tareas.html">Mis tareas</a>
+            <button id="logoutButton" class="logout-button" type="button">
+                <span aria-hidden="true">↪</span> Cerrar sesión
+            </button>
+        </nav>
     </header>
-    <main class="container">
-        <div class="card">
-            <h1>Mi Perfil</h1>
-            <p class="subtitle">Área privada del usuario</p>
-            <div class="profile">
-                <p><strong>ID:</strong> <span id="userId">Cargando...</span></p>
-                <p><strong>Email:</strong> <span id="userEmail">Cargando...</span></p>
+
+    <main class="profile-main">
+        <div class="profile-heading">
+            <div>
+                <p class="profile-eyebrow">TU ESPACIO PERSONAL</p>
+                <h1>Mi perfil</h1>
+                <p class="profile-intro">Tu progreso empieza con cada pequeño paso.</p>
             </div>
-            <p><strong>Sesiones Pomodoro completadas:</strong> <span id="pomodoroCount">Cargando...</span></p>
-            <p id="message"></p>
+            <a class="profile-back-link" href="tareas.html"><span aria-hidden="true">←</span> Volver a mis tareas</a>
         </div>
+
+        <section class="profile-layout" aria-label="Información del perfil y productividad">
+            <article class="profile-card account-card">
+                <div class="account-cover">
+                    <span class="cover-orb cover-orb-one"></span>
+                    <span class="cover-orb cover-orb-two"></span>
+                    <span class="account-label"><span class="status-dot"></span> CUENTA ACTIVA</span>
+                </div>
+                <div class="account-content">
+                    <div class="avatar" id="userAvatar" aria-hidden="true">P</div>
+                    <h2 id="profileGreeting">¡Hola!</h2>
+                    <p class="account-caption">Qué bueno tenerte de vuelta.</p>
+
+                    <div class="account-details">
+                        <div class="detail-row">
+                            <span class="detail-icon" aria-hidden="true">@</span>
+                            <div>
+                                <span class="detail-label">CORREO ELECTRÓNICO</span>
+                                <span class="detail-value" id="userEmail">Cargando...</span>
+                            </div>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-icon detail-icon-id" aria-hidden="true">#</span>
+                            <div>
+                                <span class="detail-label">ID DE USUARIO</span>
+                                <span class="detail-value" id="userId">Cargando...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <div class="profile-side">
+                <article class="profile-card focus-card">
+                    <div class="focus-card-heading">
+                        <span class="focus-icon" aria-hidden="true">◷</span>
+                        <span class="focus-kicker">CONSTANCIA QUE SUMA</span>
+                    </div>
+                    <p class="focus-count" id="pomodoroCount">—</p>
+                    <h2>Sesiones Pomodoro</h2>
+                    <p class="focus-description">Bloques de enfoque que ya completaste. Cada sesión cuenta.</p>
+                    <div class="focus-progress" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                </article>
+
+                <article class="profile-tip">
+                    <span class="tip-spark" aria-hidden="true">✦</span>
+                    <div>
+                        <h2>Un paso a la vez</h2>
+                        <p>Elige tu siguiente tarea y regálate un bloque de concentración.</p>
+                    </div>
+                    <a href="tareas.html" aria-label="Ir a mis tareas">→</a>
+                </article>
+            </div>
+        </section>
+
+        <p id="message" class="profile-message" role="status" aria-live="polite"></p>
     </main>
+
+    <footer class="profile-footer">
+        <span>PomoDo-List</span>
+        <span>Enfócate en lo que importa.</span>
+    </footer>
     <script src="js/perfil.js"></script>
 </body>
 </html>

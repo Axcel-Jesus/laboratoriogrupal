@@ -21,7 +21,8 @@ exports.getPomodoros = async (req, res) => {
 exports.createPomodoro = async (req, res) => {
     try {
         const tareaId = req.body.tarea_id === null || req.body.tarea_id === undefined ? null : Number(req.body.tarea_id);
-        const duracion = req.body.duracion_minutos === undefined ? 25 : Number(req.body.duracion_minutos);
+        const duracionRecibida = req.body.duracion_minutos === undefined ? req.body.duracion : req.body.duracion_minutos;
+        const duracion = duracionRecibida === undefined ? 25 : Number(duracionRecibida);
         const tipo = typeof req.body.tipo === 'string' ? req.body.tipo.trim().toLowerCase() : 'trabajo';
 
         if (tareaId !== null && (!Number.isInteger(tareaId) || tareaId <= 0)) return res.status(400).json({ error: 'tarea_id inválido' });

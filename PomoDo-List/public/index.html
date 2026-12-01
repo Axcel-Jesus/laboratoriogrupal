@@ -3,69 +3,123 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reloj - Sistema Académico</title>
-    <link rel="stylesheet" href="css/styles.css"> 
+    <meta name="description" content="Organiza tus tareas y mejora tu concentración con PomoDo-List, tu espacio personal de productividad.">
+    <title>PomoDo-List | Enfócate en lo que importa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
-    <header class="header-content" id="session-header" style="background: #1d4ed8; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center;">
-        <!-- Aquí se inyectará por JS si hay sesión o no -->
-        <span>Verificando sesión...</span>
+<body class="landing-page">
+    <header class="landing-header">
+        <a class="brand" href="/" aria-label="PomoDo-List, inicio">
+            <span class="brand-mark" aria-hidden="true">P</span>
+            <span>PomoDo<span class="brand-accent">-List</span></span>
+        </a>
+        <nav class="landing-nav" aria-label="Navegación principal">
+            <a class="nav-login" href="login.html">Iniciar sesión</a>
+            <a class="button button-small" href="register.html">Crear cuenta <span aria-hidden="true">→</span></a>
+        </nav>
     </header>
 
-    <main class="container">
-        <div class="card">
-            <h1>Hora Actual</h1>
-            <div id="clock" style="font-size: 3rem; text-align: center; font-weight: bold; margin: 20px 0; color: #2563eb;">
-                00:00:00
+    <main>
+        <section class="landing-hero">
+            <div class="hero-copy">
+                <span class="eyebrow"><span class="eyebrow-dot"></span> TU ESPACIO PARA CONCENTRARTE</span>
+                <h1>Menos distracciones.<br><span>Más cosas hechas.</span></h1>
+                <p class="hero-description">
+                    Organiza tus pendientes y conviértelos en avances reales. PomoDo-List combina tus tareas con la técnica Pomodoro para ayudarte a enfocarte, un bloque a la vez.
+                </p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="register.html">Empieza gratis <span aria-hidden="true">→</span></a>
+                    <a class="button button-secondary" href="#como-funciona">Descubre cómo funciona</a>
+                </div>
+                <p class="hero-note"><span aria-hidden="true">✓</span> Tu espacio personal, disponible cuando lo necesites.</p>
             </div>
-        </div>
+
+            <aside class="clock-card" aria-label="Reloj con hora actual">
+                <div class="clock-card-top">
+                    <span class="clock-icon" aria-hidden="true">◷</span>
+                    <span class="clock-label">UN MOMENTO PARA EMPEZAR</span>
+                </div>
+                <p class="clock-greeting">Cada minuto cuenta.</p>
+                <time id="clock" class="clock-time" aria-live="off">00:00:00</time>
+                <p id="clock-date" class="clock-date"></p>
+                <div class="clock-divider"></div>
+                <p class="clock-caption">Elige una tarea. Enfócate. Avanza.</p>
+                <div class="clock-decoration" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span>
+                </div>
+            </aside>
+        </section>
+
+        <section class="how-section" id="como-funciona">
+            <div class="section-heading">
+                <span class="eyebrow">SENCILLO PARA EMPEZAR</span>
+                <h2>Una rutina pequeña. Un gran avance.</h2>
+                <p>Todo lo que necesitas para pasar de “tengo que hacerlo” a “ya está hecho”.</p>
+            </div>
+            <div class="steps-grid">
+                <article class="step-card">
+                    <span class="step-number">01</span>
+                    <span class="step-icon task-icon" aria-hidden="true">✓</span>
+                    <h3>Anota tus tareas</h3>
+                    <p>Organiza tus pendientes en una lista personal y marca tu progreso a medida que avanzas.</p>
+                </article>
+                <article class="step-card">
+                    <span class="step-number">02</span>
+                    <span class="step-icon focus-icon" aria-hidden="true">◷</span>
+                    <h3>Enfócate por bloques</h3>
+                    <p>Trabaja con el temporizador Pomodoro y dale a cada actividad toda tu atención.</p>
+                </article>
+                <article class="step-card">
+                    <span class="step-number">03</span>
+                    <span class="step-icon progress-icon" aria-hidden="true">↗</span>
+                    <h3>Observa tu progreso</h3>
+                    <p>Completa tareas, registra tus sesiones y reconoce todo lo que lograste.</p>
+                </article>
+            </div>
+            <div class="bottom-cta">
+                <div>
+                    <h2>Tu próximo paso empieza aquí.</h2>
+                    <p>Crea tu cuenta y organiza tu primera sesión de enfoque.</p>
+                </div>
+                <a class="button button-primary" href="register.html">Crear mi cuenta <span aria-hidden="true">→</span></a>
+            </div>
+        </section>
     </main>
 
+    <footer class="landing-footer">
+        <a class="brand footer-brand" href="/">
+            <span class="brand-mark" aria-hidden="true">P</span>
+            <span>PomoDo<span class="brand-accent">-List</span></span>
+        </a>
+        <p>Un paso a la vez. A tu ritmo.</p>
+    </footer>
+
     <script>
-        // Lógica del Reloj
+        const clock = document.getElementById('clock');
+        const clockDate = document.getElementById('clock-date');
+        const dateFormatter = new Intl.DateTimeFormat('es-PE', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        });
+
         function updateClock() {
             const now = new Date();
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            const seconds = String(now.getSeconds()).padStart(2, '0');
-            document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+            clock.textContent = new Intl.DateTimeFormat('es-PE', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            }).format(now);
+            clockDate.textContent = dateFormatter.format(now);
         }
-        setInterval(updateClock, 1000);
+
         updateClock();
-
-        // Lógica de Sesión: Consultamos la API protegida del perfil[cite: 4]
-        async function checkSession() {
-            const header = document.getElementById('session-header');
-            try {
-                const response = await fetch('/api/perfil');
-                
-                // Si la respuesta es 401 Unauthorized, no hay sesión activa[cite: 4]
-                if (response.status === 401) {
-                    header.innerHTML = `
-                        <span>No hay sesión activa</span>
-                        <div>
-                            <a href="login.html" style="color: white; margin-right: 15px; font-weight: bold;">Iniciar Sesión</a>
-                            <a href="register.html" style="color: white; font-weight: bold;">Registrarse</a>
-                        </div>
-                    `;
-                } else if (response.ok) {
-                    const data = await response.json();
-                    header.innerHTML = `
-                        <span>Bienvenido, <strong>${data.data.nombres} ${data.data.apellidos}</strong></span>
-                        <button onclick="logout()" style="width: auto; padding: 5px 15px; font-size: 14px; background: white; color: #1d4ed8;">Cerrar sesión</button>
-                    `;
-                }
-            } catch (error) {
-                console.error("Error al verificar la sesión");
-            }
-        }
-
-        async function logout() {
-            await fetch('/api/auth/logout', { method: 'POST' });
-            window.location.reload(); // Recargar para mostrar "No hay sesión"
-        }
-
-        checkSession();
+        setInterval(updateClock, 1000);
     </script>
 </body>
 </html>
