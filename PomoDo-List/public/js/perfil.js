@@ -1,5 +1,3 @@
-const userId = document.getElementById('userId');
-const userEmail = document.getElementById('userEmail');
 const message = document.getElementById('message');
 const logoutButton = document.getElementById('logoutButton');
 
@@ -19,29 +17,41 @@ async function loadProfile() {
             message.className = 'error';
             return;
         }
-        userId.textContent = data.data.id;
-        userEmail.textContent = data.data.email;
+        const email = data.data.email;
+        document.getElementById('userId').textContent = data.data.id;
+        document.getElementById('userEmail').textContent = email;
+        document.getElementById('profileGreeting').textContent = `¡Hola, ${email.split('@')[0]}!`;
+        document.getElementById('userAvatar').textContent = email.charAt(0).toUpperCase();
 
         const pomodoroResponse = await fetch('/api/pomodoros', { credentials: 'same-origin' });
         if (pomodoroResponse.ok) {
             const sesiones = await pomodoroResponse.json();
-            document.getElementById('pomodoroCount').textContent = sesiones.length;
+            const sesionesTrabajo = sesiones.filter((sesion) => sesion.tipo === 'trabajo');
+            document.getElementById('pomodoroCount').textContent = sesionesTrabajo.length;
         } else {
-            document.getElementById('pomodoroCount').textContent = '0';
+            throw new Error('No se pudieron cargar tus sesiones Pomodoro');
         }
     } catch (error) {
         console.error(error);
-        message.textContent = 'Error de conexión con el servidor';
+        message.textContent = error.message || 'Error de conexión con el servidor';
         message.className = 'error';
     }
 }
 
 logoutButton.addEventListener('click', async () => {
-    await fetch('/api/auth/logout', {
-        method: 'POST',
-        credentials: 'same-origin'
-    });
-    window.location.href = 'login.html';
+    logoutButton.disabled = true;
+    try {
+        const response = await fetch('/api/auth/logout', {
+            method: 'POST',
+            credentials: 'same-origin'
+        });
+        if (!response.ok) throw new Error('No se pudo cerrar la sesión. Inténtalo otra vez.');
+        window.location.href = 'login.html';
+    } catch (error) {
+        message.textContent = error.message;
+        message.className = 'error';
+        logoutButton.disabled = false;
+    }
 });
 
 loadProfile();
