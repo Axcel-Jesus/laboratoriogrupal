@@ -14,6 +14,16 @@ registerForm.addEventListener('submit', async (event) => {
         message.className = 'error';
         return;
     }
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+        message.textContent = 'Ingrese un correo electrónico válido';
+        message.className = 'error';
+        return;
+    }
+    if (password.length < 6 || password.length > 128) {
+        message.textContent = 'La contraseña debe tener entre 6 y 128 caracteres';
+        message.className = 'error';
+        return;
+    }
 
     try {
         const response = await fetch('/api/auth/register', {

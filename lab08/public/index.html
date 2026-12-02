@@ -3,116 +3,123 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bienvenido a PomoDoList</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
-        body { background-color: #f8fafc; color: #334155; line-height: 1.6; }
-        
-        /* NAVBAR */
-        nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; background: rgba(255, 255, 255, 0.9); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-        .logo { font-size: 1.5rem; font-weight: 700; color: #1e3a8a; display: flex; align-items: center; gap: 10px; }
-        .nav-buttons { display: flex; gap: 15px; }
-        .btn-nav { padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s; }
-        .btn-login { color: #1e3a8a; border: 2px solid #1e3a8a; }
-        .btn-login:hover { background: #1e3a8a; color: white; }
-        .btn-register { background: #2563eb; color: white; border: 2px solid #2563eb; }
-        .btn-register:hover { background: #1d4ed8; border-color: #1d4ed8; }
-
-        /* HERO SECTION */
-        .hero { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 100px 20px; background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%); }
-        .hero h1 { font-size: 3.5rem; color: #0f172a; margin-bottom: 20px; line-height: 1.2; max-width: 800px; }
-        .hero h1 span { color: #2563eb; }
-        .hero p { font-size: 1.2rem; color: #475569; max-width: 600px; margin-bottom: 40px; }
-        .btn-cta { background: #10b981; color: white; padding: 15px 40px; border-radius: 50px; text-decoration: none; font-size: 1.2rem; font-weight: 600; transition: transform 0.3s, box-shadow 0.3s; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); }
-        .btn-cta:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6); }
-
-        /* FEATURES */
-        .features { padding: 80px 20px; max-width: 1200px; margin: 0 auto; text-align: center; }
-        .features h2 { font-size: 2.5rem; color: #1e293b; margin-bottom: 50px; }
-        .grid-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
-        .feature-card { background: white; padding: 40px 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: transform 0.3s; border-top: 5px solid #2563eb; }
-        .feature-card:hover { transform: translateY(-10px); }
-        .feature-icon { font-size: 3rem; margin-bottom: 20px; }
-        .feature-card h3 { font-size: 1.5rem; color: #1e3a8a; margin-bottom: 15px; }
-        .feature-card p { color: #64748b; }
-
-        /* ABOUT US (Creadores) */
-        .about { background: #1e3a8a; color: white; padding: 80px 20px; text-align: center; }
-        .about h2 { font-size: 2.5rem; margin-bottom: 20px; }
-        .about > p { color: #cbd5e1; max-width: 600px; margin: 0 auto 50px auto; }
-        .creators { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; }
-        .creator-card { background: rgba(255,255,255,0.1); padding: 30px; border-radius: 16px; width: 300px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); }
-        .creator-avatar { width: 80px; height: 80px; background: #3b82f6; border-radius: 50%; margin: 0 auto 20px auto; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; }
-        .creator-card h3 { font-size: 1.2rem; margin-bottom: 5px; }
-        .creator-card p { color: #93c5fd; font-size: 0.9rem; margin-bottom: 15px; }
-        .creator-card a { color: white; text-decoration: none; background: #2563eb; padding: 8px 15px; border-radius: 5px; font-size: 0.9rem; display: inline-block; transition: background 0.3s; }
-        .creator-card a:hover { background: #1d4ed8; }
-
-        /* FOOTER */
-        footer { text-align: center; padding: 30px; background: #0f172a; color: #94a3b8; font-size: 0.9rem; }
-    </style>
+    <meta name="description" content="Organiza tus tareas y mejora tu concentración con PomoDo-List, tu espacio personal de productividad.">
+    <title>PomoDo-List | Enfócate en lo que importa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
-
-    <nav>
-        <div class="logo">🍅 PomoDoList</div>
-        <div class="nav-buttons">
-            <a href="login.html" class="btn-nav btn-login">Iniciar Sesión</a>
-            <a href="register.html" class="btn-nav btn-register">Registrarse</a>
-        </div>
-    </nav>
-
-    <header class="hero">
-        <h1>Organiza tu tiempo, <span>multiplica tu productividad</span></h1>
-        <p>La herramienta definitiva que combina la técnica Pomodoro con una potente gestión de tareas y análisis de datos para llevar tu rendimiento al siguiente nivel.</p>
-        <a href="register.html" class="btn-cta">Comenzar Ahora Gratis 🚀</a>
+<body class="landing-page">
+    <header class="landing-header">
+        <a class="brand" href="/" aria-label="PomoDo-List, inicio">
+            <span class="brand-mark" aria-hidden="true">P</span>
+            <span>PomoDo<span class="brand-accent">-List</span></span>
+        </a>
+        <nav class="landing-nav" aria-label="Navegación principal">
+            <a class="nav-login" href="login.html">Iniciar sesión</a>
+            <a class="button button-small" href="register.html">Crear cuenta <span aria-hidden="true">→</span></a>
+        </nav>
     </header>
 
-    <section class="features">
-        <h2>¿Por qué elegir PomoDoList?</h2>
-        <div class="grid-features">
-            <div class="feature-card">
-                <div class="feature-icon">⏱️</div>
-                <h3>Temporizador Pomodoro</h3>
-                <p>Configura tus tiempos de enfoque y descanso. Nuestro sistema registra cada sesión para que no pierdas el hilo de tu esfuerzo.</p>
+    <main>
+        <section class="landing-hero">
+            <div class="hero-copy">
+                <span class="eyebrow"><span class="eyebrow-dot"></span> TU ESPACIO PARA CONCENTRARTE</span>
+                <h1>Menos distracciones.<br><span>Más cosas hechas.</span></h1>
+                <p class="hero-description">
+                    Organiza tus pendientes y conviértelos en avances reales. PomoDo-List combina tus tareas con la técnica Pomodoro para ayudarte a enfocarte, un bloque a la vez.
+                </p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="register.html">Empieza gratis <span aria-hidden="true">→</span></a>
+                    <a class="button button-secondary" href="#como-funciona">Descubre cómo funciona</a>
+                </div>
+                <p class="hero-note"><span aria-hidden="true">✓</span> Tu espacio personal, disponible cuando lo necesites.</p>
             </div>
-            <div class="feature-card">
-                <div class="feature-icon">✅</div>
-                <h3>Gestión de Tareas</h3>
-                <p>Olvídate del estrés. Crea, edita, completa y elimina tareas en tiempo real, todo respaldado de forma segura en la nube.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">📊</div>
-                <h3>Dashboard Analítico</h3>
-                <p>Visualiza tu progreso con gráficos estadísticos. Descubre cuáles son tus días más productivos y mejora continuamente.</p>
-            </div>
-        </div>
-    </section>
 
-    <section class="about">
-        <h2>Sobre los Creadores</h2>
-        <p>Este proyecto fue desarrollado como parte del curso de Introducción al Desarrollo Web, fusionando diseño moderno con tecnología de punta.</p>
-        
-        <div class="creators">
-            <div class="creator-card">
-                <div class="creator-avatar">A</div>
-                <h3>Axcel Jesus Cuno Lima</h3>
-                <p>Desarrollador Full Stack</p>
-                <a href="mailto:acunol@unsa.edu.pe">acunol@unsa.edu.pe</a>
-            </div>
-            <div class="creator-card">
-                <div class="creator-avatar">G</div>
-                <h3>Gael Alexander Huamaní Machaca</h3>
-                <p>Desarrollador Full Stack</p>
-                <a href="mailto:ghuamanimac@unsa.edu.pe">ghuamanimac@unsa.edu.pe</a>
-            </div>
-        </div>
-    </section>
+            <aside class="clock-card" aria-label="Reloj con hora actual">
+                <div class="clock-card-top">
+                    <span class="clock-icon" aria-hidden="true">◷</span>
+                    <span class="clock-label">UN MOMENTO PARA EMPEZAR</span>
+                </div>
+                <p class="clock-greeting">Cada minuto cuenta.</p>
+                <time id="clock" class="clock-time" aria-live="off">00:00:00</time>
+                <p id="clock-date" class="clock-date"></p>
+                <div class="clock-divider"></div>
+                <p class="clock-caption">Elige una tarea. Enfócate. Avanza.</p>
+                <div class="clock-decoration" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span>
+                </div>
+            </aside>
+        </section>
 
-    <footer>
-        <p>&copy; 2026 PomoDoList - Proyecto Integrador de Desarrollo Web. Todos los derechos reservados.</p>
+        <section class="how-section" id="como-funciona">
+            <div class="section-heading">
+                <span class="eyebrow">SENCILLO PARA EMPEZAR</span>
+                <h2>Una rutina pequeña. Un gran avance.</h2>
+                <p>Todo lo que necesitas para pasar de “tengo que hacerlo” a “ya está hecho”.</p>
+            </div>
+            <div class="steps-grid">
+                <article class="step-card">
+                    <span class="step-number">01</span>
+                    <span class="step-icon task-icon" aria-hidden="true">✓</span>
+                    <h3>Anota tus tareas</h3>
+                    <p>Organiza tus pendientes en una lista personal y marca tu progreso a medida que avanzas.</p>
+                </article>
+                <article class="step-card">
+                    <span class="step-number">02</span>
+                    <span class="step-icon focus-icon" aria-hidden="true">◷</span>
+                    <h3>Enfócate por bloques</h3>
+                    <p>Trabaja con el temporizador Pomodoro y dale a cada actividad toda tu atención.</p>
+                </article>
+                <article class="step-card">
+                    <span class="step-number">03</span>
+                    <span class="step-icon progress-icon" aria-hidden="true">↗</span>
+                    <h3>Observa tu progreso</h3>
+                    <p>Completa tareas, registra tus sesiones y reconoce todo lo que lograste.</p>
+                </article>
+            </div>
+            <div class="bottom-cta">
+                <div>
+                    <h2>Tu próximo paso empieza aquí.</h2>
+                    <p>Crea tu cuenta y organiza tu primera sesión de enfoque.</p>
+                </div>
+                <a class="button button-primary" href="register.html">Crear mi cuenta <span aria-hidden="true">→</span></a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="landing-footer">
+        <a class="brand footer-brand" href="/">
+            <span class="brand-mark" aria-hidden="true">P</span>
+            <span>PomoDo<span class="brand-accent">-List</span></span>
+        </a>
+        <p>Un paso a la vez. A tu ritmo.</p>
     </footer>
 
+    <script>
+        const clock = document.getElementById('clock');
+        const clockDate = document.getElementById('clock-date');
+        const dateFormatter = new Intl.DateTimeFormat('es-PE', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        });
+
+        function updateClock() {
+            const now = new Date();
+            clock.textContent = new Intl.DateTimeFormat('es-PE', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            }).format(now);
+            clockDate.textContent = dateFormatter.format(now);
+        }
+
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
 </body>
 </html>

@@ -3,119 +3,173 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pomodoro & To-Do | Avance Final</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
-        body { background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%); min-height: 100vh; padding-bottom: 50px; color: #334e68; }
-        header { background-color: #1e3a8a; color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 40px; }
-        header h1 { font-size: 1.5rem; font-weight: 600; }
-        #btnLogout { background-color: #ef4444; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: background 0.3s; width: auto; }
-        #btnLogout:hover { background-color: #dc2626; }
-        .container { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: 30px; padding: 0 20px; }
-        @media (min-width: 768px) { .container { grid-template-columns: 1fr 1fr; } }
-        .card { background: white; border-radius: 16px; padding: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid rgba(255,255,255,0.5); display: flex; flex-direction: column; }
-        .card h2 { font-size: 1.2rem; color: #1e3a8a; margin-bottom: 20px; text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
-        .pomodoro-card { background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%); align-items: center; justify-content: center; text-align: center; }
-        #timer { font-size: 5rem; font-weight: 700; color: #2563eb; margin: 20px 0; text-shadow: 2px 2px 4px rgba(37,99,235,0.2); letter-spacing: 2px; }
-        #btnStart { background-color: #2563eb; color: white; border: none; padding: 15px 40px; border-radius: 50px; font-size: 1.1rem; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(37,99,235,0.4); transition: transform 0.2s, background 0.3s; width: auto; }
-        #btnStart:hover { background-color: #1d4ed8; transform: translateY(-2px); }
-        .formulario-tarea { display: flex; flex-direction: column; gap: 10px; margin-bottom: 25px; }
-        .formulario-tarea input { padding: 12px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; outline: none; width: 100%; }
-        .formulario-tarea input:focus { border-color: #3b82f6; }
-        .formulario-tarea button { background-color: #10b981; color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 600; font-size: 1rem; cursor: pointer; width: 100%; }
-        .formulario-tarea button:hover { background-color: #059669; }
-        #listaTareas { display: flex; flex-direction: column; gap: 12px; max-height: 400px; overflow-y: auto; padding-right: 5px; }
-        .tarea-item { display: flex; flex-direction: column; background: #f8fafc; padding: 15px; border-radius: 10px; border-left: 5px solid #3b82f6; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .completada { text-decoration: line-through; color: #94a3b8; }
-        .btn-accion { border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; color: white; width: auto; }
-        .btn-completar { background-color: #10b981; }
-        .btn-eliminar { background-color: #ef4444; margin-left: 8px; }
-        #listaTareas p { text-align: center; color: #64748b; font-style: italic; margin-top: 20px; }
-    </style>
+    <meta name="description" content="Organiza tus tareas, enfócate con Pomodoro y revisa tu progreso en PomoDo-List.">
+    <title>Mi espacio de enfoque | PomoDo-List</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
-    <header>
-        <div style="display: flex; align-items: center; gap: 15px;">
-            <a href="perfil.html" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 15px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 0.9rem;">← Volver al Perfil</a>
-            <h1>🍅 Mi Espacio de Trabajo</h1>
-        </div>
-        <button id="btnLogout">Cerrar sesión</button>
+<body class="workspace-page">
+    <header class="workspace-header">
+        <a class="brand" href="/" aria-label="PomoDo-List, inicio">
+            <span class="brand-mark" aria-hidden="true">P</span>
+            <span>PomoDo<span class="brand-accent">-List</span></span>
+        </a>
+        <nav class="workspace-nav" aria-label="Navegación de usuario">
+            <a href="perfil.html"><span class="nav-profile-icon" aria-hidden="true">◎</span> Mi perfil</a>
+            <button id="btnLogout" class="workspace-logout" type="button">Cerrar sesión <span aria-hidden="true">↗</span></button>
+        </nav>
     </header>
 
-    <div class="container">
-        <section class="card pomodoro-card">
-            <h2>⏱️ Temporizador Pomodoro</h2>
-            
-            <div style="margin-bottom: 15px;">
-                <label for="minutosConfig" style="font-weight: 600; color: #64748b; font-size: 0.9rem;">Minutos de enfoque:</label>
-                <input type="number" id="minutosConfig" value="25" min="1" max="120" style="width: 80px; padding: 5px; border-radius: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold;">
+    <main class="workspace-main">
+        <section class="workspace-intro">
+            <div>
+                <p class="workspace-eyebrow"><span></span> TU ESPACIO DE ENFOQUE</p>
+                <h1>Hola, vamos paso a paso.</h1>
+                <p>Organiza tus prioridades y dedica toda tu atención a una cosa a la vez.</p>
             </div>
-
-            <div id="timer">25:00</div>
-            <button id="btnStart">Iniciar / Pausar</button>
-        </section>
-
-        <section class="card">
-            <h2>📋 Mis Tareas (Base de Datos)</h2>
-            
-            <div style="margin-bottom: 20px;">
-                <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9rem; color: #475569; font-weight: 600;">
-                    <span>Progreso de hoy</span>
-                    <span id="textoProgreso">0%</span>
-                </div>
-                <div style="width: 100%; background-color: #e2e8f0; border-radius: 10px; height: 12px; overflow: hidden;">
-                    <div id="barraProgreso" style="height: 100%; background-color: #10b981; width: 0%; transition: width 0.5s ease-in-out;"></div>
-                </div>
-            </div>
-
-            <form id="formTarea" class="formulario-tarea">
-                <input type="text" id="titulo" placeholder="¿Qué vas a hacer hoy?" required>
-                <input type="text" id="curso" placeholder="Curso o Proyecto (Opcional)">
-                <input type="text" id="meta" placeholder="¿Qué quieres lograr? (Opcional)">
-                <input type="datetime-local" id="fecha_limite">
-                <button type="submit">Agregar Tarea</button>
-            </form>
-            
-            <div id="listaTareas">
-                <p>Cargando tareas...</p>
+            <div class="today-badge">
+                <span class="today-icon" aria-hidden="true">▦</span>
+                <span><strong>Hoy</strong><small id="todayDate"></small></span>
             </div>
         </section>
-    </div>
 
-    <!-- Dashboard de Métricas y Gráfico -->
-    <div class="container" style="margin-top: 30px;">
-        <section class="card" style="grid-column: 1 / -1;">
-            <h2>📊 Dashboard de Productividad</h2>
-            
-            <div style="display: flex; justify-content: space-around; text-align: center; margin-bottom: 20px;">
-                <div>
-                    <h3 style="font-size: 2rem; color: #2563eb; margin:0;" id="statTotal">0</h3>
-                    <p style="color: #64748b; font-size: 0.9rem;">Tareas Totales</p>
+        <section class="work-grid" aria-label="Temporizador y tareas">
+            <article class="workspace-card timer-card">
+                <div class="card-heading">
+                    <div class="heading-icon timer-heading-icon" aria-hidden="true">◷</div>
+                    <div>
+                        <p class="card-overline">MÉTODO POMODORO</p>
+                        <h2>Tiempo de enfoque</h2>
+                    </div>
+                    <span class="timer-mode">TRABAJO</span>
                 </div>
-                <div>
-                    <h3 style="font-size: 2rem; color: #10b981; margin:0;" id="statCompletadas">0</h3>
-                    <p style="color: #64748b; font-size: 0.9rem;">Completadas</p>
+                <p class="timer-caption">Un bloque a la vez. Tú puedes.</p>
+                <label class="focus-duration" for="minutosConfig">
+                    <span>Minutos de enfoque</span>
+                    <input type="number" id="minutosConfig" value="25" min="1" max="120" inputmode="numeric">
+                </label>
+                <div class="timer-face" aria-label="Tiempo restante">
+                    <span id="timer" role="timer" aria-live="off">25:00</span>
+                    <small>MINUTOS</small>
                 </div>
-                <div>
-                    <h3 style="font-size: 2rem; color: #f59e0b; margin:0;" id="statPendientes">0</h3>
-                    <p style="color: #64748b; font-size: 0.9rem;">Pendientes</p>
+                <div class="timer-controls">
+                    <button id="btnStart" class="timer-start" type="button">
+                        <span id="timerButtonIcon" aria-hidden="true">▶</span>
+                        <span id="timerButtonText">Comenzar enfoque</span>
+                    </button>
+                    <button id="btnReset" class="timer-reset" type="button" aria-label="Reiniciar temporizador" title="Reiniciar temporizador">↻</button>
                 </div>
-                <div>
-                    <h3 style="font-size: 2rem; color: #8b5cf6; margin:0;" id="statHoras">0</h3>
-                    <p style="color: #64748b; font-size: 0.9rem;">Horas Enfocado</p>
+                <p id="timerStatus" class="timer-status" role="status" aria-live="polite">Listo cuando tú lo estés</p>
+                <p id="breakHint" class="break-hint">Después de enfocarte, descansa 5 minutos.</p>
+                <div class="timer-decoration" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+            </article>
+
+            <article class="workspace-card tasks-card">
+                <div class="card-heading tasks-heading">
+                    <div class="heading-icon tasks-heading-icon" aria-hidden="true">✓</div>
+                    <div>
+                        <p class="card-overline">TU LISTA PERSONAL</p>
+                        <h2>Mis tareas</h2>
+                    </div>
+                    <span class="task-count" id="taskCount">0 tareas</span>
                 </div>
-                <div>
-                    <h3 style="font-size: 2rem; color: #ef4444; margin:0;" id="statRacha">0 🔥</h3>
-                    <p style="color: #64748b; font-size: 0.9rem;">Racha (Días)</p>
+
+                <div class="task-progress">
+                    <div class="progress-labels">
+                        <span>Progreso de tu lista</span>
+                        <strong id="textoProgreso">0% (0/0)</strong>
+                    </div>
+                    <div class="progress-track" role="progressbar" aria-label="Progreso de tareas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <span id="barraProgreso"></span>
+                    </div>
                 </div>
+
+                <form id="formTarea" class="task-form">
+                    <label class="sr-only" for="titulo">Nueva tarea</label>
+                    <input type="text" id="titulo" placeholder="¿Qué necesitas hacer?" maxlength="120" required>
+                    <button type="submit"><span aria-hidden="true">＋</span> Agregar tarea</button>
+                </form>
+                <details class="task-details">
+                    <summary>Agregar detalles opcionales</summary>
+                    <div class="task-extra-fields">
+                        <label for="curso">Curso o proyecto
+                            <input type="text" id="curso" maxlength="120" placeholder="Ej. Desarrollo web">
+                        </label>
+                        <label for="meta">Meta de esta tarea
+                            <input type="text" id="meta" maxlength="255" placeholder="¿Qué quieres lograr?">
+                        </label>
+                        <label for="fecha_limite">Fecha límite
+                            <input type="datetime-local" id="fecha_limite">
+                        </label>
+                    </div>
+                </details>
+
+                <div class="task-list-heading">
+                    <span>Tu lista</span>
+                    <span class="list-hint">Un pequeño avance cuenta</span>
+                </div>
+                <div id="listaTareas" class="task-list" aria-live="polite">
+                    <p class="task-empty">Cargando tus tareas...</p>
+                </div>
+            </article>
+        </section>
+
+        <section class="workspace-card analytics-card" aria-labelledby="analyticsTitle">
+            <div class="analytics-heading">
+                <div>
+                    <p class="card-overline">RESUMEN DE ACTIVIDAD</p>
+                    <h2 id="analyticsTitle">Tu progreso, a la vista.</h2>
+                </div>
+                <span class="analytics-note">Cada paso suma</span>
             </div>
-
-            <div style="width: 100%; max-width: 600px; margin: 0 auto;">
-                <canvas id="graficoTareas"></canvas>
+            <div class="stats-grid">
+                <article class="stat-tile stat-total">
+                    <span class="stat-icon" aria-hidden="true">▤</span>
+                    <span class="stat-number" id="statTotal">0</span>
+                    <span class="stat-label">Tareas en total</span>
+                </article>
+                <article class="stat-tile stat-done">
+                    <span class="stat-icon" aria-hidden="true">✓</span>
+                    <span class="stat-number" id="statCompletadas">0</span>
+                    <span class="stat-label">Completadas</span>
+                </article>
+                <article class="stat-tile stat-pending">
+                    <span class="stat-icon" aria-hidden="true">◷</span>
+                    <span class="stat-number" id="statPendientes">0</span>
+                    <span class="stat-label">Por hacer</span>
+                </article>
+                <article class="stat-tile stat-pomodoro">
+                    <span class="stat-icon" aria-hidden="true">●</span>
+                    <span class="stat-number" id="statPomodoros">0</span>
+                    <span class="stat-label">Pomodoros hechos</span>
+                </article>
+                <article class="stat-tile stat-hours">
+                    <span class="stat-icon" aria-hidden="true">⌁</span>
+                    <span class="stat-number" id="statHoras">0.0</span>
+                    <span class="stat-label">Horas enfocado</span>
+                </article>
+                <article class="stat-tile stat-streak">
+                    <span class="stat-icon" aria-hidden="true">↗</span>
+                    <span class="stat-number" id="statRacha">0</span>
+                    <span class="stat-label">Días de racha</span>
+                </article>
+            </div>
+            <div class="chart-container">
+                <div class="chart-caption">
+                    <h3>Actividad de enfoque</h3>
+                    <span>Horas de enfoque por día</span>
+                </div>
+                <canvas id="graficoTareas" aria-label="Gráfico de horas de enfoque por día" role="img"></canvas>
             </div>
         </section>
-    </div>
+    </main>
+
+    <footer class="workspace-footer">
+        <span>PomoDo-List</span>
+        <span>Enfócate en lo que importa.</span>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="js/tareas.js"></script>
