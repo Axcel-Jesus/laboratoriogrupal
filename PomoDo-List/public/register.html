@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registro - Sistema Académico</title>
-    <link rel="stylesheet" href="css/styles.css"> 
+    <script src="js/tema.js?v=2"></script>
+    <link rel="stylesheet" href="css/styles.css?v=2"> 
 </head>
 <body>
     <main class="container">
@@ -21,6 +22,14 @@
                 <div class="form-group">
                     <label for="apellidos">Apellidos</label>
                     <input type="text" id="apellidos" name="apellidos" required placeholder="Ingrese sus apellidos">
+                </div>
+
+                <div class="form-group">
+                    <label for="alias">Alias público</label>
+                    <input type="text" id="alias" name="alias" required minlength="3" maxlength="24"
+                           pattern="[A-Za-z0-9_\-]{3,24}" autocomplete="nickname"
+                           placeholder="Ej. enfoque_azul" aria-describedby="aliasHint">
+                    <small id="aliasHint">Se mostrará en el ranking. Usa 3–24 letras, números, guion o guion bajo.</small>
                 </div>
 
                 <div class="form-group">

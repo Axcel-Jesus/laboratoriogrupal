@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Consulta tu perfil y revisa tus sesiones de enfoque en PomoDo-List.">
     <title>Mi perfil | PomoDo-List</title>
+    <script src="js/tema.js?v=2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/styles.css?v=3">
 </head>
 <body class="profile-page">
     <header class="profile-header">
@@ -50,6 +51,20 @@
                         <div class="detail-row">
                             <span class="detail-icon" aria-hidden="true">@</span>
                             <div>
+                                <span class="detail-label">NOMBRE</span>
+                                <span class="detail-value" id="userName">Cargando...</span>
+                            </div>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-icon" aria-hidden="true">@</span>
+                            <div>
+                                <span class="detail-label">ALIAS PÚBLICO</span>
+                                <span class="detail-value" id="userAlias">Cargando...</span>
+                            </div>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-icon" aria-hidden="true">✉</span>
+                            <div>
                                 <span class="detail-label">CORREO ELECTRÓNICO</span>
                                 <span class="detail-value" id="userEmail">Cargando...</span>
                             </div>
@@ -61,6 +76,24 @@
                                 <span class="detail-value" id="userId">Cargando...</span>
                             </div>
                         </div>
+                        <button id="editProfileButton" class="profile-edit-trigger" type="button">Editar nombre y alias</button>
+                        <form id="profileEditForm" class="profile-edit-form" hidden>
+                            <label for="editNombres">Nombres
+                                <input id="editNombres" name="nombres" type="text" maxlength="100" autocomplete="given-name">
+                            </label>
+                            <label for="editApellidos">Apellidos
+                                <input id="editApellidos" name="apellidos" type="text" maxlength="100" autocomplete="family-name">
+                            </label>
+                            <label for="editAlias">Alias público
+                                <input id="editAlias" name="alias" type="text" minlength="3" maxlength="24"
+                                       pattern="[A-Za-z0-9_\-]{3,24}" autocomplete="nickname">
+                            </label>
+                            <p class="profile-edit-hint">Todos los campos son opcionales. Si dejas el alias vacío, se conserva el actual. Tu correo no se puede cambiar desde aquí.</p>
+                            <div class="profile-edit-actions">
+                                <button type="submit">Guardar cambios</button>
+                                <button id="cancelProfileEdit" type="button">Cancelar</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </article>
@@ -90,6 +123,52 @@
             </div>
         </section>
 
+        <section class="profile-card profile-activity" aria-labelledby="profileActivityTitle">
+            <div class="profile-activity-heading">
+                <div>
+                    <p class="profile-eyebrow">TU CONSTANCIA</p>
+                    <h2 id="profileActivityTitle">Tu actividad de enfoque</h2>
+                </div>
+                <span class="profile-activity-note">Últimos siete días</span>
+            </div>
+            <div class="profile-stats">
+                <article>
+                    <strong id="profileHours">—</strong>
+                    <span>Horas enfocadas</span>
+                </article>
+                <article>
+                    <strong id="profileStreak">—</strong>
+                    <span>Días de racha</span>
+                </article>
+            </div>
+            <div class="profile-chart-container">
+                <div id="profileActivityChart"></div>
+            </div>
+        </section>
+
+        <section class="profile-card profile-ranking ranking-section" aria-labelledby="profileRankingTitle" data-ranking
+                 data-selector="profileRankingPeriod" data-list="profileRankingList"
+                 data-position="profileRankingPosition" data-message="profileRankingMessage">
+            <div class="ranking-heading">
+                <div>
+                    <p class="profile-eyebrow">MOTIVACIÓN EN COMUNIDAD</p>
+                    <h2 id="profileRankingTitle">Top de enfoque</h2>
+                    <p>Los tres primeros por minutos enfocados.</p>
+                </div>
+                <label class="ranking-period-label" for="profileRankingPeriod">Periodo
+                    <select id="profileRankingPeriod">
+                        <option value="dia">Hoy</option>
+                        <option value="semana">Esta semana (desde el lunes)</option>
+                        <option value="mes">Este mes</option>
+                        <option value="anio">Este año</option>
+                    </select>
+                </label>
+            </div>
+            <ol class="ranking-list" id="profileRankingList" aria-live="polite"></ol>
+            <p class="ranking-message" id="profileRankingMessage">Cargando ranking...</p>
+            <p class="ranking-position" id="profileRankingPosition"></p>
+        </section>
+
         <p id="message" class="profile-message" role="status" aria-live="polite"></p>
     </main>
 
@@ -97,6 +176,8 @@
         <span>PomoDo-List</span>
         <span>Enfócate en lo que importa.</span>
     </footer>
+    <script src="js/actividad.js?v=3"></script>
+    <script src="js/ranking.js"></script>
     <script src="js/perfil.js"></script>
 </body>
 </html>

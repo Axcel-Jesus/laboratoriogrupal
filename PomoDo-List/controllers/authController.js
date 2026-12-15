@@ -12,22 +12,36 @@ const validarCredenciales = (email, password) => {
 
 exports.register = async (req, res) => {
     try {
+        const nombres = typeof req.body.nombres === 'string' ? req.body.nombres.trim() : '';
+        const apellidos = typeof req.body.apellidos === 'string' ? req.body.apellidos.trim() : '';
+        const alias = typeof req.body.alias === 'string' ? req.body.alias.trim().toLowerCase() : '';
         const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
         const password = typeof req.body.password === 'string' ? req.body.password : '';
         const errorValidacion = validarCredenciales(email, password);
         if (errorValidacion) return res.status(400).json({ status: 'fail', message: errorValidacion });
+        if (!nombres || nombres.length > 100 || !apellidos || apellidos.length > 100) {
+            return res.status(400).json({ status: 'fail', message: 'Ingrese nombres y apellidos de hasta 100 caracteres' });
+        }
+        if (!/^[a-z0-9_-]{3,24}$/.test(alias)) {
+            return res.status(400).json({ status: 'fail', message: 'El alias debe tener 3–24 caracteres: letras, números, guion o guion bajo' });
+        }
 
         const userExists = await db.query('SELECT id FROM usuarios WHERE email = $1', [email]);
         if (userExists.rows.length > 0) return res.status(409).json({ status: 'fail', message: 'El usuario ya existe' });
+        const aliasExists = await db.query('SELECT id FROM usuarios WHERE alias = $1', [alias]);
+        if (aliasExists.rows.length > 0) return res.status(409).json({ status: 'fail', message: 'Ese alias ya está en uso' });
 
         const hashedPassword = await bcrypt.hash(password, 10);
         const newUser = await db.query(
-            'INSERT INTO usuarios (email, password) VALUES ($1, $2) RETURNING id, email',
-            [email, hashedPassword]
+            'INSERT INTO usuarios (nombres, apellidos, alias, email, password) VALUES ($1, $2, $3, $4, $5) RETURNING id, email, alias',
+            [nombres, apellidos, alias, email, hashedPassword]
         );
         req.session.userId = newUser.rows[0].id;
         return res.status(201).json({ status: 'success', message: 'Usuario registrado', data: newUser.rows[0] });
     } catch (error) {
+        if (error.code === '23505' && error.constraint === 'idx_usuarios_alias_unique') {
+            return res.status(409).json({ status: 'fail', message: 'Ese alias ya está en uso' });
+        }
         console.error(error);
         return res.status(500).json({ status: 'fail', message: 'Error en el servidor' });
     }
@@ -70,11 +84,59 @@ exports.logout = (req, res) => {
 
 exports.getProfile = async (req, res) => {
     try {
-        const result = await db.query('SELECT id, email, creado_en FROM usuarios WHERE id = $1', [req.session.userId]);
+        const result = await db.query('SELECT id, nombres, apellidos, alias, email, creado_en FROM usuarios WHERE id = $1', [req.session.userId]);
         if (result.rows.length === 0) return res.status(404).json({ status: 'fail', message: 'Usuario no encontrado' });
         res.status(200).json({ status: 'success', data: result.rows[0] });
     } catch (error) {
         console.error(error);
         res.status(500).json({ status: 'fail', message: 'Error en el servidor' });
+    }
+};
+
+exports.updateProfile = async (req, res) => {
+    try {
+        const actual = await db.query(
+            'SELECT nombres, apellidos, alias FROM usuarios WHERE id = $1',
+            [req.session.userId]
+        );
+        if (actual.rows.length === 0) return res.status(404).json({ status: 'fail', message: 'Usuario no encontrado' });
+
+        for (const field of ['nombres', 'apellidos', 'alias']) {
+            if (req.body[field] !== undefined && typeof req.body[field] !== 'string') {
+                return res.status(400).json({ status: 'fail', message: `${field} debe ser texto` });
+            }
+        }
+
+        const nombres = req.body.nombres === undefined
+            ? actual.rows[0].nombres
+            : req.body.nombres.trim();
+        const apellidos = req.body.apellidos === undefined
+            ? actual.rows[0].apellidos
+            : req.body.apellidos.trim();
+        const aliasIngresado = req.body.alias === undefined ? '' : req.body.alias.trim().toLowerCase();
+        const alias = aliasIngresado || actual.rows[0].alias;
+
+        if (nombres.length > 100 || apellidos.length > 100) {
+            return res.status(400).json({ status: 'fail', message: 'Nombres y apellidos deben tener como máximo 100 caracteres cada uno' });
+        }
+        if (!/^[a-z0-9_-]{3,24}$/.test(alias)) {
+            return res.status(400).json({ status: 'fail', message: 'El alias debe tener 3–24 caracteres: letras, números, guion o guion bajo' });
+        }
+
+        const result = await db.query(
+            `UPDATE usuarios
+             SET nombres = $1, apellidos = $2, alias = $3
+             WHERE id = $4
+             RETURNING id, nombres, apellidos, alias, email, creado_en`,
+            [nombres, apellidos, alias, req.session.userId]
+        );
+        if (result.rows.length === 0) return res.status(404).json({ status: 'fail', message: 'Usuario no encontrado' });
+        res.status(200).json({ status: 'success', data: result.rows[0] });
+    } catch (error) {
+        if (error.code === '23505' && error.constraint === 'idx_usuarios_alias_unique') {
+            return res.status(409).json({ status: 'fail', message: 'Ese alias ya está en uso' });
+        }
+        console.error('Error al actualizar el perfil:', error);
+        res.status(500).json({ status: 'fail', message: 'No se pudo actualizar el perfil' });
     }
 };

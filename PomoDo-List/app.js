@@ -17,6 +17,8 @@ const SESSION_SECRET = process.env.SESSION_SECRET || 'clave_secreta_super_segura
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+
+app.set('trust proxy', 1);
 // Sesiones
 app.use(
     session({
@@ -40,10 +42,8 @@ app.use('/api', userRoutes);
 app.use('/api/tareas', tareaRoutes);
 app.use('/api/pomodoros', pomodoroRoutes);
 
-// ESTA ES LA LÍNEA QUE ARREGLA EL "NOT FOUND"
-// Redirige la raíz a tu página de login
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'login.html'));
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // Levantar el servidor

@@ -4,7 +4,13 @@ const db = require('../db');
 exports.getTareas = async (req, res) => {
     try {
         const result = await db.query(
-            'SELECT * FROM tareas WHERE usuario_id = $1 ORDER BY id DESC',
+            `SELECT t.*,
+                    COUNT(sp.id) FILTER (WHERE sp.tipo = 'trabajo' AND sp.completada = TRUE)::INTEGER AS pomodoros_completados
+             FROM tareas t
+             LEFT JOIN sesiones_pomodoro sp ON sp.tarea_id = t.id
+             WHERE t.usuario_id = $1
+             GROUP BY t.id
+             ORDER BY t.id DESC`,
             [req.session.userId]
         );
         res.status(200).json(result.rows);
@@ -18,19 +24,30 @@ exports.getTareas = async (req, res) => {
 exports.createTarea = async (req, res) => {
     try {
         const { titulo, descripcion, curso, meta, fecha_limite } = req.body;
+        const pomodorosObjetivo = Number(req.body.pomodoros_objetivo);
+        const duracionPomodoro = Number(req.body.duracion_pomodoro);
         const validationError = validarCamposTarea({ titulo, descripcion, curso, meta, fecha_limite });
         if (validationError) return res.status(400).json({ message: validationError });
+        if (!Number.isInteger(pomodorosObjetivo) || pomodorosObjetivo < 1 || pomodorosObjetivo > 100) {
+            return res.status(400).json({ message: 'La cantidad de pomodoros debe estar entre 1 y 100' });
+        }
+        if (!Number.isInteger(duracionPomodoro) || duracionPomodoro < 1 || duracionPomodoro > 120) {
+            return res.status(400).json({ message: 'La duración del pomodoro debe estar entre 1 y 120 minutos' });
+        }
 
         const result = await db.query(
-            `INSERT INTO tareas (usuario_id, titulo, descripcion, curso, meta, fecha_limite)
-             VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+            `INSERT INTO tareas (usuario_id, titulo, descripcion, curso, meta, fecha_limite,
+                                 pomodoros_objetivo, duracion_pomodoro)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
             [
                 req.session.userId,
                 titulo.trim(),
                 descripcion ? descripcion.trim() : '',
                 curso ? curso.trim() : '',
                 meta ? meta.trim() : '',
-                fecha_limite || null
+                fecha_limite || null,
+                pomodorosObjetivo,
+                duracionPomodoro
             ]
         );
         res.status(201).json(result.rows[0]);
@@ -109,21 +126,29 @@ exports.getEstadisticas = async (req, res) => {
         // Tareas completadas
         const completadasRes = await db.query('SELECT COUNT(*) FROM tareas WHERE usuario_id = $1 AND completada = true', [req.session.userId]);
         
-        // Tareas agrupadas por día (últimos 7 días)
         const pomodorosRes = await db.query(
-            `SELECT COUNT(*) AS cantidad, COALESCE(SUM(duracion_minutos), 0) AS minutos
+            `SELECT COUNT(*) FILTER (WHERE completada = TRUE) AS cantidad,
+                    COALESCE(SUM(duracion_minutos), 0) AS minutos
              FROM sesiones_pomodoro
              WHERE usuario_id = $1 AND tipo = 'trabajo'`,
             [req.session.userId]
         );
         const porDiaRes = await db.query(`
-            SELECT TO_CHAR(completado_en::date, 'DD/MM') AS dia,
-                   SUM(duracion_minutos)::INTEGER AS minutos
-            FROM sesiones_pomodoro
-            WHERE usuario_id = $1 AND tipo = 'trabajo'
-              AND completado_en >= CURRENT_DATE - INTERVAL '6 days'
-            GROUP BY completado_en::date
-            ORDER BY completado_en::date ASC
+            SELECT TO_CHAR(dias.fecha::date, 'YYYY-MM-DD') AS fecha,
+                   TO_CHAR(dias.fecha::date, 'DD/MM') AS dia,
+                   COALESCE(SUM(sp.duracion_minutos), 0)::INTEGER AS minutos
+            FROM generate_series(
+                CURRENT_DATE - INTERVAL '6 days',
+                CURRENT_DATE,
+                INTERVAL '1 day'
+            ) AS dias(fecha)
+            LEFT JOIN sesiones_pomodoro sp
+              ON sp.usuario_id = $1
+             AND sp.tipo = 'trabajo'
+             AND sp.completado_en >= dias.fecha
+             AND sp.completado_en < dias.fecha + INTERVAL '1 day'
+            GROUP BY dias.fecha::date
+            ORDER BY dias.fecha::date ASC
         `, [req.session.userId]);
         const fechasRes = await db.query(
             `SELECT DISTINCT TO_CHAR(completado_en::date, 'YYYY-MM-DD') AS dia
@@ -155,6 +180,60 @@ exports.getEstadisticas = async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: 'Error al obtener estadísticas' });
+    }
+};
+
+exports.getActividad = async (req, res) => {
+    const vista = req.query.vista === undefined ? 'dias' : req.query.vista;
+    const desplazamiento = req.query.desplazamiento === undefined ? '0' : req.query.desplazamiento;
+    if (!['dias', 'meses'].includes(vista)) {
+        return res.status(400).json({ error: 'vista debe ser dias o meses' });
+    }
+    if (!/^\d+$/.test(desplazamiento) || Number(desplazamiento) > 1200) {
+        return res.status(400).json({ error: 'desplazamiento debe ser un entero entre 0 y 1200' });
+    }
+
+    try {
+        const consulta = vista === 'dias'
+            ? `
+                SELECT TO_CHAR(periodo.fecha::date, 'YYYY-MM-DD') AS fecha,
+                       TO_CHAR(periodo.fecha::date, 'DD/MM') AS dia,
+                       COALESCE(SUM(sp.duracion_minutos), 0)::INTEGER AS minutos
+                FROM generate_series(
+                    CURRENT_DATE - (($2::INTEGER * 7 + 6) * INTERVAL '1 day'),
+                    CURRENT_DATE - ($2::INTEGER * 7 * INTERVAL '1 day'),
+                    INTERVAL '1 day'
+                ) AS periodo(fecha)
+                LEFT JOIN sesiones_pomodoro sp
+                  ON sp.usuario_id = $1
+                 AND sp.tipo = 'trabajo'
+                 AND sp.completado_en >= periodo.fecha
+                 AND sp.completado_en < periodo.fecha + INTERVAL '1 day'
+                GROUP BY periodo.fecha::date
+                ORDER BY periodo.fecha::date ASC
+            `
+            : `
+                SELECT TO_CHAR(periodo.fecha::date, 'YYYY-MM') AS fecha,
+                       TO_CHAR(periodo.fecha::date, 'MM/YYYY') AS dia,
+                       COALESCE(SUM(sp.duracion_minutos), 0)::INTEGER AS minutos
+                FROM generate_series(
+                    DATE_TRUNC('month', CURRENT_DATE)::date - (($2::INTEGER * 12 + 11) * INTERVAL '1 month'),
+                    DATE_TRUNC('month', CURRENT_DATE)::date - ($2::INTEGER * 12 * INTERVAL '1 month'),
+                    INTERVAL '1 month'
+                ) AS periodo(fecha)
+                LEFT JOIN sesiones_pomodoro sp
+                  ON sp.usuario_id = $1
+                 AND sp.tipo = 'trabajo'
+                 AND sp.completado_en >= periodo.fecha
+                 AND sp.completado_en < periodo.fecha + INTERVAL '1 month'
+                GROUP BY periodo.fecha::date
+                ORDER BY periodo.fecha::date ASC
+            `;
+        const resultado = await db.query(consulta, [req.session.userId, Number(desplazamiento)]);
+        res.status(200).json({ vista, desplazamiento: Number(desplazamiento), datos: resultado.rows });
+    } catch (error) {
+        console.error('Error al obtener la actividad de enfoque:', error);
+        res.status(500).json({ error: 'Error al obtener la actividad de enfoque' });
     }
 };
 

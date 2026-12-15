@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Organiza tus tareas, enfócate con Pomodoro y revisa tu progreso en PomoDo-List.">
     <title>Mi espacio de enfoque | PomoDo-List</title>
+    <script src="js/tema.js?v=2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/styles.css?v=9">
 </head>
 <body class="workspace-page">
     <header class="workspace-header">
@@ -17,7 +18,7 @@
             <span>PomoDo<span class="brand-accent">-List</span></span>
         </a>
         <nav class="workspace-nav" aria-label="Navegación de usuario">
-            <a href="perfil.html"><span class="nav-profile-icon" aria-hidden="true">◎</span> Mi perfil</a>
+            <a id="profileLink" href="perfil.html" aria-label="Mi perfil"><span class="nav-profile-icon" aria-hidden="true">◎</span> <span id="profileAliasLink">Mi perfil</span></a>
             <button id="btnLogout" class="workspace-logout" type="button">Cerrar sesión <span aria-hidden="true">↗</span></button>
         </nav>
     </header>
@@ -46,15 +47,24 @@
                     <span class="timer-mode">TRABAJO</span>
                 </div>
                 <p class="timer-caption">Un bloque a la vez. Tú puedes.</p>
+                <p id="activeTaskLabel" class="active-task-label" aria-live="polite">Sin tarea seleccionada</p>
                 <label class="focus-duration" for="minutosConfig">
                     <span>Minutos de enfoque</span>
                     <input type="number" id="minutosConfig" value="25" min="1" max="120" inputmode="numeric">
                 </label>
                 <div class="timer-face" aria-label="Tiempo restante">
-                    <span id="timer" role="timer" aria-live="off">25:00</span>
+                    <span id="timer" role="timer" aria-live="off" aria-label="25 minutos y 0 segundos restantes">
+                        <span id="timerMinutes">25</span><span class="timer-separator" aria-hidden="true">:</span><span id="timerSeconds">00</span>
+                    </span>
                     <small>MINUTOS</small>
                 </div>
                 <div class="timer-controls">
+                    <button id="btnExpandTimer" class="timer-expand" type="button" aria-label="Ampliar temporizador" aria-pressed="false" title="Ampliar temporizador">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <rect x="3" y="6" width="13" height="12" rx="2"></rect>
+                            <path d="m16 10 5-3v10l-5-3"></path>
+                        </svg>
+                    </button>
                     <button id="btnStart" class="timer-start" type="button">
                         <span id="timerButtonIcon" aria-hidden="true">▶</span>
                         <span id="timerButtonText">Comenzar enfoque</span>
@@ -89,6 +99,14 @@
                 <form id="formTarea" class="task-form">
                     <label class="sr-only" for="titulo">Nueva tarea</label>
                     <input type="text" id="titulo" placeholder="¿Qué necesitas hacer?" maxlength="120" required>
+                    <div class="task-planning-fields">
+                        <label for="pomodorosObjetivo">Pomodoros estimados
+                            <input type="number" id="pomodorosObjetivo" value="1" min="1" max="100" required>
+                        </label>
+                        <label for="duracionPomodoro">Minutos por pomodoro
+                            <input type="number" id="duracionPomodoro" value="25" min="1" max="120" required>
+                        </label>
+                    </div>
                     <button type="submit"><span aria-hidden="true">＋</span> Agregar tarea</button>
                 </form>
                 <details class="task-details">
@@ -158,10 +176,22 @@
             </div>
             <div class="chart-container">
                 <div class="chart-caption">
-                    <h3>Actividad de enfoque</h3>
-                    <span>Horas de enfoque por día</span>
+                    <div>
+                        <h3>Actividad de enfoque</h3>
+                        <span id="actividadDescripcion">Minutos de enfoque por día</span>
+                    </div>
+                    <div class="activity-controls">
+                        <label for="actividadVista">Ver por</label>
+                        <select id="actividadVista">
+                            <option value="dias">Días</option>
+                            <option value="meses">Meses</option>
+                        </select>
+                        <button id="actividadAnterior" type="button" aria-label="Ver periodo anterior">←</button>
+                        <span id="actividadPeriodo" aria-live="polite">Últimos 7 días</span>
+                        <button id="actividadSiguiente" type="button" aria-label="Ver periodo siguiente" disabled>→</button>
+                    </div>
                 </div>
-                <canvas id="graficoTareas" aria-label="Gráfico de horas de enfoque por día" role="img"></canvas>
+                <div id="graficoTareas" class="activity-chart-container"></div>
             </div>
         </section>
     </main>
@@ -171,7 +201,7 @@
         <span>Enfócate en lo que importa.</span>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="js/tareas.js"></script>
+    <script src="js/actividad.js?v=3"></script>
+    <script src="js/tareas.js?v=6"></script>
 </body>
 </html>

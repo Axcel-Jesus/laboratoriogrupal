@@ -6,11 +6,17 @@ registerForm.addEventListener('submit', async (event) => {
 
     const nombres = document.getElementById('nombres').value.trim();
     const apellidos = document.getElementById('apellidos').value.trim();
+    const alias = document.getElementById('alias').value.trim().toLowerCase();
     const email = document.getElementById('email').value.trim();
     const password = document.getElementById('password').value;
 
-    if (!nombres || !apellidos || !email || !password) {
+    if (!nombres || !apellidos || !alias || !email || !password) {
         message.textContent = 'Todos los campos son obligatorios';
+        message.className = 'error';
+        return;
+    }
+    if (!/^[a-zA-Z0-9_-]{3,24}$/.test(alias)) {
+        message.textContent = 'El alias debe tener 3–24 caracteres: letras, números, guion o guion bajo.';
         message.className = 'error';
         return;
     }
@@ -30,7 +36,7 @@ registerForm.addEventListener('submit', async (event) => {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ nombres, apellidos, email, password })
+            body: JSON.stringify({ nombres, apellidos, alias, email, password })
         });
 
         const data = await response.json();
