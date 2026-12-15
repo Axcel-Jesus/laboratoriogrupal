@@ -12,5 +12,6 @@ router.delete('/:id', tareaController.deleteTarea);
 
 // NUEVA RUTA PARA EL DASHBOARD
 router.get('/estadisticas', tareaController.getEstadisticas);
+router.get('/actividad', tareaController.getActividad);
 
 module.exports = router;

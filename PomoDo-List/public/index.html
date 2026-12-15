@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Organiza tus tareas y mejora tu concentración con PomoDo-List, tu espacio personal de productividad.">
     <title>PomoDo-List | Enfócate en lo que importa</title>
+    <script src="js/tema.js?v=2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/styles.css?v=2">
 </head>
 <body class="landing-page">
     <header class="landing-header">
@@ -51,6 +52,31 @@
                     <span></span><span></span><span></span><span></span><span></span>
                 </div>
             </aside>
+        </section>
+
+        <section class="ranking-section" aria-labelledby="landingRankingTitle" data-ranking
+                 data-selector="landingRankingPeriod" data-list="landingRankingList"
+                 data-position="landingRankingPosition" data-message="landingRankingMessage">
+            <div class="ranking-panel">
+                <div class="ranking-heading">
+                    <div>
+                        <span class="eyebrow">UN POCO DE MOTIVACIÓN</span>
+                        <h2 id="landingRankingTitle">La comunidad en enfoque</h2>
+                        <p>Reconoce a quienes más minutos dedicaron a sus objetivos.</p>
+                    </div>
+                    <label class="ranking-period-label" for="landingRankingPeriod">Ver ranking
+                        <select id="landingRankingPeriod">
+                            <option value="dia">Hoy</option>
+                            <option value="semana">Esta semana (desde el lunes)</option>
+                            <option value="mes">Este mes</option>
+                            <option value="anio">Este año</option>
+                        </select>
+                    </label>
+                </div>
+                <ol class="ranking-list" id="landingRankingList" aria-live="polite"></ol>
+                <p class="ranking-message" id="landingRankingMessage">Cargando ranking...</p>
+                <p class="ranking-position" id="landingRankingPosition"></p>
+            </div>
         </section>
 
         <section class="how-section" id="como-funciona">
@@ -121,5 +147,6 @@
         updateClock();
         setInterval(updateClock, 1000);
     </script>
+    <script src="js/ranking.js"></script>
 </body>
 </html>
